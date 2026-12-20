@@ -148,9 +148,8 @@ function applyRealtimeRecord(row){
   setLocal(key,merged);
   if(JSON.stringify(merged)!==JSON.stringify(incoming)){markDirty(key);schedulePendingPush(250)}
  }else if(key==='examos-notes-v1'){
-  const merged=mergeNoteSnapshots(localPayload(key),incoming);
+  const merged=incoming;
   setLocal(key,merged);
-  if(JSON.stringify(merged)!==JSON.stringify(incoming)){markDirty(key);schedulePendingPush(250)}
  }else setLocal(key,incoming);
  applyInMemory();
  status('Live update received from your other device.','ok');
