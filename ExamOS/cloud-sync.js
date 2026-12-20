@@ -107,8 +107,8 @@ async function authenticate(mode){
  const create=$('syncCreateBtn'),login=$('syncLoginBtn');if(create)create.disabled=true;if(login)login.disabled=true;
  status(mode==='create'?'Creating your private ExamOS account…':'Signing in to ExamOS…','busy');
  try{
-  if(mode==='create'){const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});if(error)throw error;if(!data.session)throw new Error('Supabase still requires email confirmation. Check Authentication settings.');user=data.user;showAuth();await pullAndPushFirstSync()}
-  else{const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});if(error)throw error;user=data.user;showAuth();await pullAndPushFirstSync()}
+  if(mode==='create'){const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});if(error)throw error;if(!data.session)throw new Error('Supabase still requires email confirmation. Check Authentication settings.');user=data.user;showAuth();await pullAndPushFirstSync();watchFocusSession()}
+  else{const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});if(error)throw error;user=data.user;showAuth();await pullAndPushFirstSync();watchFocusSession()}
  }catch(e){console.error('ExamOS account authentication failed',e);status(e.message||'Could not authenticate. Check username and password.','error')}
  finally{authBusy=false;if($('syncCreateBtn'))$('syncCreateBtn').disabled=false;if($('syncLoginBtn'))$('syncLoginBtn').disabled=false}
 }
