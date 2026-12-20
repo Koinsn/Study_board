@@ -30,7 +30,7 @@ async function pullAndPushFirstSync(){
     if(payload!==null)writes.push({user_id:user.id,record_key:key,payload,updated_at:new Date().toISOString()});
    }
   }
-  if(writes.length){const result=await client.from('examos_sync_records').upsert(writes,{onConflict:'user_id,record_key'});if(result.error)throw result.error;}
+  if(writes.length){const result=await client.from('examos_sync_records').upsert(writes,{onConflict:'user_id,record_key'});if(result.error)throw result.error;for(const row of writes)rawRemove.call(localStorage,dirtyKey(row.record_key));}
   status('This device is connected. Your ExamOS data is synced.','ok');
   listen();
   if(remote.size)location.reload();
