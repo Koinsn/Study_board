@@ -54,11 +54,33 @@
       </section>
 
       <section class="view" id="view-calendar">
-        <div class="page-heading"><div><div class="eyebrow">PLAN YOUR DAYS</div><h1>Calendar</h1><p class="muted">English dates first, Nepali Bikram Sambat dates alongside.</p></div><button class="primary-btn" id="addCalendarEvent">＋ Add event</button></div>
-        <div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-head"><button class="secondary-btn" id="calendarPrev">‹</button><div><h2 id="calendarMonthTitle"></h2><p id="calendarBsMonth" class="muted"></p></div><button class="secondary-btn" id="calendarNext">›</button><button class="text-btn" id="calendarToday">Today</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="calendar-grid" id="calendarGrid"></div></section><aside class="panel day-detail"><div class="eyebrow">SELECTED DAY</div><h2 id="selectedDateTitle">Today</h2><p id="selectedBsDate" class="muted"></p><button class="primary-btn" id="addDayEvent">＋ Add event</button><div id="selectedDayEvents" class="event-list"></div></aside></div>
+        <div class="gcal-shell">
+          <aside class="gcal-sidebar">
+            <button class="gcal-create" id="addCalendarEvent"><span>＋</span> Create</button>
+            <div class="gcal-mini-head"><button id="miniPrev" aria-label="Previous month">‹</button><b id="miniMonthTitle"></b><button id="miniNext" aria-label="Next month">›</button></div>
+            <div class="gcal-mini-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            <div class="gcal-mini-grid" id="miniCalendar"></div>
+            <div class="gcal-sidebar-note"><span class="gcal-dot study"></span> Study plan <span class="gcal-dot exam"></span> Exam / deadline <span class="gcal-dot personal"></span> Personal</div>
+          </aside>
+          <main class="gcal-main">
+            <header class="gcal-toolbar">
+              <div class="gcal-toolbar-left"><button class="gcal-today" id="calendarToday">Today</button><button class="gcal-arrow" id="calendarPrev" aria-label="Previous period">‹</button><button class="gcal-arrow" id="calendarNext" aria-label="Next period">›</button><h1 id="calendarMonthTitle">Calendar</h1></div>
+              <div class="gcal-toolbar-right"><span class="gcal-bs-month" id="calendarBsMonth"></span><div class="gcal-view-switch" role="group" aria-label="Calendar view"><button class="active" data-calendar-view="month">Month</button><button data-calendar-view="week">Week</button><button data-calendar-view="day">Day</button></div></div>
+            </header>
+            <section class="gcal-calendar-card">
+              <div class="gcal-month-weekdays" id="calendarWeekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+              <div class="gcal-month-grid" id="calendarGrid"></div>
+              <div class="gcal-time-view" id="calendarTimeView" hidden></div>
+            </section>
+          </main>
+          <aside class="gcal-day-panel">
+            <div class="gcal-selected-head"><div class="eyebrow">SELECTED DATE</div><h2 id="selectedDateTitle">Today</h2><p id="selectedBsDate"></p><button class="gcal-add-small" id="addDayEvent">＋ Add event</button></div>
+            <div class="gcal-day-events" id="selectedDayEvents"></div>
+          </aside>
+        </div>
       </section>
 
-      <section class="view" id="view-refresh">
+      id="view-refresh">
         <div class="page-heading"><div><div class="eyebrow">TAKE A BREATHER</div><h1>Refresh</h1><p class="muted">A small reset when long study sessions make your mind tired.</p></div></div>
                 <section class="refresh-corner panel refresh-page-card">
           <div class="refresh-heading"><div><div class="eyebrow">A LITTLE RESET</div><h2>Feeling stuck? Take a breather.</h2></div><span class="refresh-leaf">✦</span></div>
