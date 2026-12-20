@@ -4,6 +4,7 @@ const SUPABASE_URL='https://fqlzockpatvxnqciquae.supabase.co';
 const SUPABASE_KEY='sb_publishable_ghrTT5m0dFCzXXSx0Qi0HA_R0R6FrdH';
 const KEYS=['examos-study-v1','examos-topics-v1','examos-notes-v1','examos-beta-lab-v1'];
 const FOCUS_KEY='examos-focus-session-v1';
+const PENDING_FOCUS='examos-focus-pending-v1';
 const $=id=>document.getElementById(id);
 let client=null,user=null,suppress=false,syncing=false,authBusy=false;
 let focusChannel=null;
@@ -70,11 +71,13 @@ async function getFocusSession(){
  if(error)throw error;return data?.payload||null;
 }
 async function publishFocusSession(payload){
- if(!user||!client||!navigator.onLine)return false;
+ if(!user||!client||!navigator.onLine){rawSet.call(localStorage,PENDING_FOCUS,JSON.stringify(payload));return false}
  const {error}=await client.from('examos_sync_records').upsert({user_id:user.id,record_key:FOCUS_KEY,payload,updated_at:new Date().toISOString()},{onConflict:'user_id,record_key'});
- if(error){console.error('ExamOS focus event sync failed',error);status('Focus session is saved here; cloud update will retry when connected.','error');return false}
+ if(error){rawSet.call(localStorage,PENDING_FOCUS,JSON.stringify(payload));console.error('ExamOS focus event sync failed',error);status('Focus session is saved here; cloud update will retry when connected.','error');return false}
+ try{const pending=JSON.parse(localStorage.getItem(PENDING_FOCUS)||'null');if(pending&&pending.sessionId===payload.sessionId&&Number(pending.updatedAt)<=Number(payload.updatedAt))rawRemove.call(localStorage,PENDING_FOCUS)}catch{}
  return true;
 }
+async function flushPendingFocus(){try{const payload=JSON.parse(localStorage.getItem(PENDING_FOCUS)||'null');if(payload&&user&&navigator.onLine)await publishFocusSession(payload)}catch(e){console.warn('Pending focus event could not sync',e)}}
 function emitFocusSession(payload){if(payload)window.dispatchEvent(new CustomEvent('examos:focus-session',{detail:payload}))}
 async function fetchFocusSession(){
  if(!user||!client||!navigator.onLine)return;
@@ -90,7 +93,7 @@ function watchFocusSession(){
    const row=change.new||change.old;
    if(row?.record_key===FOCUS_KEY&&row.payload)emitFocusSession(row.payload);
   }).subscribe();
- fetchFocusSession();
+ fetchFocusSession();flushPendingFocus();
 }
 window.ExamOSCloud={publishFocusSession,getFocusSession,isConnected:()=>!!user};
 
