@@ -406,3 +406,7 @@ body[data-theme="dark"] .gcal-festival-alert b{color:#ffe3af}
 body[data-theme="dark"] .gcal-festival-alert span{color:#d0bd9b}
 body[data-theme="dark"] .gcal-festival-alert button{background:#a77b32;color:#fff}
 @media(max-width:760px){.gcal-festival-alert{align-items:flex-start;flex-direction:column}.gcal-festival-alert button{width:100%}.gcal-festival-detail{grid-template-columns:8px minmax(0,1fr)}.gcal-festival-detail .festival-plan-btn{grid-column:2;justify-self:start}}
+
+
+.gcal-time-festival{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9a6b20;font-size:9px;font-weight:750}
+body[data-theme="dark"] .gcal-time-festival{color:#e4bd75}
