@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A focused, lightweight study planner for Pokhara University BE Civil backlog preparation.">
+  <title>ExamOS — Study workspace</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="ExamOS home">
+        <span class="brand-mark">E</span>
+        <span><strong>ExamOS</strong><small>Study workspace</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="timetable"><span>▦</span> Timetable</button>
+        <button class="nav-item" data-view="subjects"><span>▤</span> Subjects</button>
+        <button class="nav-item" data-view="tasks"><span>✓</span> Tasks</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-note"><span class="status-dot"></span><span><b>Saved on this device</b><small>Cloud sync not connected</small></span></div>
+        <button class="nav-item" id="exportBtn"><span>⇩</span> Export backup</button>
+        <label class="nav-item import-label"><span>⇧</span> Import backup<input id="importFile" type="file" accept="application/json"></label>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">ExamOS <span>/</span> <b id="pageName">Overview</b></div>
+        <div class="top-actions"><span class="today-date" id="todayDate"></span><button class="avatar" title="Study workspace">S</button></div>
+      </header>
+
+      <section class="view active" id="view-home">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR STUDY SPACE</div><h1 id="greeting">Good evening.</h1><p class="muted">A clear plan. Less admin. More actual study.</p></div>
+          <button class="primary-btn" data-open="scheduleModal">＋ Add study block</button>
+        </div>
+        <div class="summary-grid">
+          <article class="stat-card"><div class="stat-top"><span>Active subjects</span><span class="stat-icon violet">▤</span></div><strong id="activeCount">8</strong><small>Priority subjects</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Credit load</span><span class="stat-icon blue">◈</span></div><strong>24 <i>credits</i></strong><small>Immediate exam target</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><span class="stat-icon green">✓</span></div><strong id="doneCount">0</strong><small id="taskCountLabel">of 0 tasks</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Study time</span><span class="stat-icon amber">◷</span></div><strong id="weekHours">0h</strong><small>This week</small></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel today-panel">
+            <div class="panel-heading"><div><div class="eyebrow">FOCUS</div><h2>Today's plan</h2></div><button class="text-btn" data-view="timetable">Full timetable ↗</button></div>
+            <div id="todayBlocks" class="today-blocks"></div>
+            <button class="add-inline" data-open="scheduleModal">＋ Add a study block</button>
+          </section>
+          <section class="panel task-panel">
+            <div class="panel-heading"><div><div class="eyebrow">KEEP MOVING</div><h2>Next tasks</h2></div><button class="text-btn" data-view="tasks">All tasks ↗</button></div>
+            <form id="quickTaskForm" class="quick-task"><input id="quickTaskInput" placeholder="What needs to get done?" maxlength="100" required><button aria-label="Add task">＋</button></form>
+            <div id="homeTasks" class="task-list"></div>
+          </section>
+        </div>
+        <section class="panel subjects-panel">
+          <div class="panel-heading"><div><div class="eyebrow">YOUR EXAM LOAD</div><h2>Subject snapshot</h2></div><button class="text-btn" data-view="subjects">View all subjects ↗</button></div>
+          <div id="subjectSnapshot" class="subject-snapshot"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-timetable">
+        <div class="page-heading"><div><div class="eyebrow">PLAN YOUR WEEK</div><h1>Timetable</h1><p class="muted">Add only the study blocks you need. Move things around whenever your week changes.</p></div><button class="primary-btn" data-open="scheduleModal">＋ Add block</button></div>
+        <div class="panel timetable-panel"><div class="week-strip" id="weekStrip"></div><div class="week-grid" id="weekGrid"></div></div>
+        <p class="helper">Your timetable is flexible. There are no preset study hours or invented exam dates.</p>
+      </section>
+
+      <section class="view" id="view-subjects">
+        <div class="page-heading"><div><div class="eyebrow">24-CREDIT PRIORITY</div><h1>Subjects</h1><p class="muted">Eight subjects for the next eligible attempt. Keep the two deferred subjects out of this plan.</p></div></div>
+        <div class="subject-list" id="subjectList"></div>
+        <div class="deferred-box"><div><b>Deferred for a later attempt</b><p>Irrigation Engineering · Sanitary Engineering</p></div><span>Not in current 24 credits</span></div>
+      </section>
+
+      <section class="view" id="view-tasks">
+        <div class="page-heading"><div><div class="eyebrow">SMALL STEPS, EVERY DAY</div><h1>Tasks</h1><p class="muted">Keep task entry short. Add a subject or due date only when it helps.</p></div></div>
+        <form id="taskForm" class="panel task-create"><input id="taskInput" placeholder="Add a task…" maxlength="120" required><select id="taskSubject"><option value="">No subject</option></select><button class="primary-btn">Add task</button></form>
+        <div class="task-filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">To do</button><button class="filter" data-filter="done">Completed</button></div>
+        <div class="panel full-task-list" id="fullTaskList"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="scheduleModal">
+    <form method="dialog" id="scheduleForm">
+      <div class="modal-head"><div><div class="eyebrow">MAKE TIME FOR IT</div><h2>Add study block</h2></div><button class="close-btn" aria-label="Close">×</button></div>
+      <label>Subject<select id="blockSubject" required></select></label>
+      <div class="form-row"><label>Day<select id="blockDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label><label>Start time<input id="blockTime" type="time" value="07:00" required></label></div>
+      <label>Duration<select id="blockDuration"><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="150">2.5 hours</option><option value="180">3 hours</option></select></label>
+      <button class="primary-btn modal-submit" id="saveBlock">Save block</button>
+    </form>
+  </dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
