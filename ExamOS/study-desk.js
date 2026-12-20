@@ -2,6 +2,7 @@
 const TOPIC_KEY='examos-topics-v1';
 const topicSeed=[];
 let topics=readTopics();
+let editingNoteId=null;
 window.ExamOSDesk={get topics(){return topics}};
 function readTopics(){try{const v=JSON.parse(localStorage.getItem(TOPIC_KEY));return Array.isArray(v)?v:topicSeed}catch{return topicSeed}}
 function saveTopics(){localStorage.setItem(TOPIC_KEY,JSON.stringify(topics));renderDesk()}
@@ -19,7 +20,7 @@ function renderDesk(){
  if(topicEl('topicProgress'))topicEl('topicProgress').textContent=count?done+' / '+count+' topics studied':'No topics added';
  if(topicEl('topicProgressBar'))topicEl('topicProgressBar').style.width=(count?done/count*100:0)+'%';
  if(topicEl('revisionCount'))topicEl('revisionCount').textContent=rev;
- if(topicEl('topicList'))topicEl('topicList').innerHTML=topics.length?topics.map(t=>'<article class="topic-row"><div class="topic-main"><small>'+topicEsc(t.subject)+'</small><b>'+topicEsc(t.title)+'</b>'+(t.note?'<p>'+topicEsc(t.note)+'</p>':'')+'</div><select data-topic-status="'+t.id+'" aria-label="Topic status"><option value="unread" '+(t.status==='unread'?'selected':'')+'>Not read</option><option value="reading" '+(t.status==='reading'?'selected':'')+'>In progress</option><option value="learned" '+(t.status==='learned'?'selected':'')+'>Studied</option><option value="revision" '+(t.status==='revision'?'selected':'')+'>Needs revision</option></select><button class="topic-delete" data-topic-delete="'+t.id+'" aria-label="Delete topic">×</button></article>').join(''):'<div class="empty-state">No topics yet. Add a chapter or topic to start tracking what you read.</div>';
+ if(topicEl('topicList'))topicEl('topicList').innerHTML=topics.length?topics.map(t=>'<article class="topic-row topic-row-with-notes"><div class="topic-main"><small>'+topicEsc(t.subject)+'</small><b>'+topicEsc(t.title)+'</b>'+(t.note?'<p class="topic-reference">'+topicEsc(t.note)+'</p>':'')+'<button class="topic-note-toggle" type="button" data-note-toggle="'+t.id+'">'+(t.notes?'Edit study notes':'＋ Write study notes')+'</button>'+(editingNoteId===t.id?'<div class="topic-note-editor"><textarea data-note-input="'+t.id+'" rows="6" placeholder="Write explanations, formulas, examples, questions, or where you stopped…">'+topicEsc(t.notes||'')+'</textarea><div><button class="primary-btn" type="button" data-note-save="'+t.id+'">Save notes</button><button class="quiet-btn" type="button" data-note-cancel>Cancel</button></div></div>':'')+'</div><select data-topic-status="'+t.id+'" aria-label="Topic status"><option value="unread" '+(t.status==='unread'?'selected':'')+'>Not read</option><option value="reading" '+(t.status==='reading'?'selected':'')+'>In progress</option><option value="learned" '+(t.status==='learned'?'selected':'')+'>Studied</option><option value="revision" '+(t.status==='revision'?'selected':'')+'>Needs revision</option></select><button class="topic-delete" data-topic-delete="'+t.id+'" aria-label="Delete topic">×</button></article>').join(''):'<div class="empty-state">No topics yet. Add a chapter or topic to start tracking what you read.</div>';
 }
 function openStudyTopic(id){
  const t=topics.find(x=>x.id===id);if(!t)return;t.status='reading';saveTopics();
@@ -29,6 +30,9 @@ function openStudyTopic(id){
 }
 document.addEventListener('click',e=>{
  const start=e.target.closest('[data-topic-start]');if(start){openStudyTopic(start.dataset.topicStart);return}
+ const noteToggle=e.target.closest('[data-note-toggle]');if(noteToggle){editingNoteId=noteToggle.dataset.noteToggle;renderDesk();return}
+ const noteSave=e.target.closest('[data-note-save]');if(noteSave){const t=topics.find(x=>x.id===noteSave.dataset.noteSave);const field=topicEl('topicList')?.querySelector('[data-note-input="'+noteSave.dataset.noteSave+'"]');if(t&&field){t.notes=field.value;editingNoteId=null;saveTopics()}return}
+ if(e.target.closest('[data-note-cancel]')){editingNoteId=null;renderDesk();return}
  const del=e.target.closest('[data-topic-delete]');if(del){topics=topics.filter(t=>t.id!==del.dataset.topicDelete);saveTopics();return}
  const status=e.target.closest('[data-topic-status]');if(status&&status.tagName==='BUTTON'){const t=topics.find(x=>x.id===status.dataset.topicStatus);if(t){t.status=status.dataset.status;saveTopics()}return}
 });
