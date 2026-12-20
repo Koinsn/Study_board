@@ -190,3 +190,42 @@ body.focus-active{overflow:hidden}body.focus-active .main{margin:0;max-width:non
 .beta-feedback{padding:20px;margin-top:18px}.beta-feedback h2{margin:7px 0}
 @media(max-width:900px){.beta-feature-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.beta-feature-grid{grid-template-columns:1fr}.beta-intro{padding:18px}.beta-feature-card{padding:17px}}
+
+
+/* Functional Beta Lab prototypes — isolated sandbox UI */
+.beta-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.beta-feature-card{padding:20px}
+.beta-form{display:grid;gap:10px;margin-top:16px}
+.beta-form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:700}
+.beta-form input,.beta-form select,.beta-form textarea{width:100%;min-width:0;border:1px solid var(--line,#dfe3ed);border-radius:8px;padding:10px;background:var(--bg,#fff);color:var(--text);font:inherit;font-size:13px}
+.beta-form textarea{resize:vertical;line-height:1.5}
+.beta-form .primary-btn{justify-self:start}
+.beta-mini-stats{display:flex;align-items:baseline;gap:7px;margin:12px 0;padding:10px 12px;border-radius:9px;background:rgba(124,92,245,.08);color:var(--muted);font-size:12px}
+.beta-mini-stats>b{font-size:22px;color:var(--text)}
+.beta-review,.beta-quiz-area,.beta-score-summary,.beta-score-list{margin-top:14px}
+.beta-review-card,.beta-quiz-question,.beta-quiz-result{padding:15px;border:1px solid var(--line,#e1e5ed);border-radius:11px;background:var(--bg,#fff)}
+.beta-review-card>small,.beta-quiz-progress{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.07em}
+.beta-review-card h3,.beta-quiz-question h3{font-size:16px;line-height:1.5;margin:10px 0 14px}
+.beta-review-card>p,.beta-review-card #betaAnswer p{white-space:pre-wrap;line-height:1.65;font-size:13px}
+.beta-rating{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.beta-rating span{width:100%;font-size:11px;color:var(--muted);margin-bottom:3px}
+.beta-rating button{border:1px solid var(--line,#dfe3ed);border-radius:7px;padding:7px 10px;background:var(--panel,#fff);color:var(--text);font-size:11px;cursor:pointer}
+.beta-rating button:hover,.beta-answer-option.selected{border-color:#8b7cf0;background:rgba(124,92,245,.12)}
+.beta-options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.beta-answer-options{display:grid;gap:8px}
+.beta-answer-option{display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid var(--line,#dfe3ed);border-radius:9px;background:var(--panel,#fff);color:var(--text);cursor:pointer}
+.beta-answer-option b{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;background:rgba(124,92,245,.12);color:var(--accent,#8065e8)}
+.beta-quiz-nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.beta-quiz-result{text-align:center;padding:20px}.beta-quiz-result>b{font-size:24px}.beta-quiz-result p{color:var(--muted)}
+.beta-score-metric{display:flex;align-items:center;gap:12px;padding:13px;border-radius:10px;background:rgba(45,160,115,.09)}
+.beta-score-metric strong{font-size:26px;color:#29966c}.beta-score-metric span{font-size:12px;color:var(--muted)}
+.beta-score-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line,#e1e5ed)}
+.beta-score-row>div{flex:1;min-width:0}.beta-score-row b,.beta-score-row small{display:block}.beta-score-row b{font-size:12px}.beta-score-row small{font-size:10px;color:var(--muted);margin-top:3px}.beta-score-row>strong{font-size:12px;white-space:nowrap}.beta-score-row em{display:block;text-align:right;color:var(--accent);font-size:11px;font-style:normal}
+.beta-delete{border:0;background:transparent;color:#bd6262;font-size:20px;cursor:pointer}
+.beta-success{padding:14px;border-radius:10px;background:rgba(45,160,115,.1);color:#26936a;font-size:13px}
+.beta-feedback .secondary-btn{margin-top:12px}
+body[data-theme="dark"] .beta-form input,body[data-theme="dark"] .beta-form select,body[data-theme="dark"] .beta-form textarea{background:#111b2b;color:#e6eaf2;border-color:#3a465a}
+body[data-theme="dark"] .beta-review-card,body[data-theme="dark"] .beta-quiz-question,body[data-theme="dark"] .beta-quiz-result{background:#151f30;border-color:#354258}
+body[data-theme="dark"] .beta-rating button,body[data-theme="dark"] .beta-answer-option{background:#202c3f;color:#e6eaf2;border-color:#3a465a}
+@media(max-width:900px){.beta-feature-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.beta-options-grid{grid-template-columns:1fr}.beta-feature-card{padding:15px}}
