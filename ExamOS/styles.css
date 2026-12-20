@@ -233,7 +233,7 @@ body[data-theme="dark"] .beta-rating button,body[data-theme="dark"] .beta-answer
 
 /* Refresh page: real quotations with context and traceable sources */
 .daily-thought{padding:clamp(20px,4vw,34px)}
-.daily-thought>p#dailyProverb{font-size:clamp(20px,3vw,29px);line-height:1.45;font-weight:650;letter-spacing:-.025em;max-width:850px;margin:14px 0 16px}
+.daily-thought>p#dailyProverb{font-size:clamp(16px,1.8vw,20px);line-height:1.55;font-weight:600;letter-spacing:-.015em;max-width:850px;margin:12px 0 13px}
 .daily-thought #dailyProverbType{display:block;font-size:12px;font-weight:750;line-height:1.6;color:var(--text)}
 .thought-context{max-width:780px;margin:12px 0 10px;color:var(--muted);font-size:13px;line-height:1.65}
 .thought-source{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
