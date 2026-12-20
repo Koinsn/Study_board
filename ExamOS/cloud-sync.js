@@ -75,7 +75,7 @@ async function signIn(){
  const btn=$('syncSignInBtn');if(btn)btn.disabled=true;status('Sending your secure sign-in link…','busy');
  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
  if(error){status('Could not send sign-in link: '+error.message,'error');if(btn)btn.disabled=false}
- else status('Check your email and open the ExamOS sign-in link on this device.','ok');
+ else{status('Sign-in link sent to '+email+'. You can change the email above and send another link if needed.','ok');if(btn)btn.disabled=false}
 }
 async function signOut(){await client.auth.signOut();user=null;if(channel){client.removeChannel(channel);channel=null}showAuth();status('Signed out. This device keeps its local copy.')}
 async function start(){
