@@ -16,6 +16,19 @@ function clearDirty(key){rawRemove.call(localStorage,dirtyKey(key))}
 const status=(message,kind='')=>{const p=$('accountSyncText'),b=$('syncStatusLabel'),d=$('syncStatusDot');if(p)p.textContent=message;if(b)b.textContent=kind==='ok'?'Cloud sync enabled':kind==='busy'?'Syncing…':kind==='error'?'Sync needs attention':user?'Signed in · waiting for network':'Not signed in';if(d)d.dataset.state=kind||'local';const side=$('syncStatus');if(side)side.textContent=user?(navigator.onLine?'Cloud sync connected':'Offline · changes saved on this device'):'Cloud sync not connected';};
 function localPayload(key){const raw=localStorage.getItem(key);if(raw!==null){try{return JSON.parse(raw)}catch{return null}}if(key==='examos-study-v1'&&window.ExamOS)return window.ExamOS.state;if(key==='examos-topics-v1')return window.ExamOSDesk?.topics||[];if(key==='examos-notes-v1')return window.ExamOSDesk?.personalNotes||[];if(key==='examos-beta-lab-v1')return {cards:[],questions:[],scores:[]};return null}
 function setLocal(key,payload){suppress=true;try{rawSet.call(localStorage,key,JSON.stringify(payload))}finally{suppress=false}}
+function mergeNoteSnapshots(local,remote){
+ const localNotes=Array.isArray(local)?local:[];
+ const remoteNotes=Array.isArray(remote)?remote:[];
+ // A pending local full-list edit is authoritative, including note deletions.
+ if(isDirty('examos-notes-v1'))return localNotes;
+ const notes=new Map();
+ for(const note of [...remoteNotes,...localNotes]){
+  if(!note||note.id===undefined||note.id===null)continue;
+  const id=String(note.id),previous=notes.get(id);
+  if(!previous||String(note.updated||note.created||'')>=String(previous.updated||previous.created||''))notes.set(id,note);
+ }
+ return [...notes.values()].sort((a,b)=>String(a.created||'').localeCompare(String(b.created||'')));
+}
 function applyInMemory(){
  // Cloud data updates must never throw the user back to Overview or disturb the open screen.
  const activeView=document.querySelector('.view.active')?.id;
@@ -74,6 +87,12 @@ async function pullAndPushFirstSync(){
    if(key==='examos-study-v1'&&remote.has(key)){
     const cloud=remote.get(key);
     const merged=mergeStudySnapshots(local,cloud);
+    setLocal(key,merged);
+    if(JSON.stringify(merged)!==JSON.stringify(cloud))writes.push({user_id:user.id,record_key:key,payload:merged,updated_at:new Date().toISOString()});
+   }
+   else if(key==='examos-notes-v1'&&remote.has(key)){
+    const cloud=remote.get(key);
+    const merged=mergeNoteSnapshots(local,cloud);
     setLocal(key,merged);
     if(JSON.stringify(merged)!==JSON.stringify(cloud))writes.push({user_id:user.id,record_key:key,payload:merged,updated_at:new Date().toISOString()});
    }
@@ -151,8 +170,8 @@ async function start(){
   if(next&&(!user||next.id!==user.id)){user=next;showAuth();queueMicrotask(async()=>{await pullAndPushFirstSync();watchFocusSession()})}
   else if(!next&&user){user=null;if(focusChannel){client.removeChannel(focusChannel);focusChannel=null}showAuth();status('Signed out. Your local data remains on this device.')}
  });
- const original=Storage.prototype.setItem;
- Storage.prototype.setItem=function(key,value){const result=original.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
 }
+const originalSetItem=Storage.prototype.setItem;
+Storage.prototype.setItem=function(key,value){const result=originalSetItem.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
 document.addEventListener('DOMContentLoaded',()=>{const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';const syncButton=$('syncNowBtn');syncButton?.addEventListener('click',manualSync);start().catch(e=>{console.error(e);status('Cloud sync could not start: '+e.message,'error')})});
 })();
