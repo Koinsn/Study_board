@@ -65,10 +65,12 @@ function mergeStudySnapshots(local,remote){
  const localState=local&&typeof local==='object'?local:{};
  const remoteState=remote&&typeof remote==='object'?remote:{};
  const merged={...(isDirty('examos-study-v1')?remoteState:localState),...(isDirty('examos-study-v1')?localState:remoteState)};
+ const deletedSessionIds=new Set([...(Array.isArray(remoteState.deletedSessionIds)?remoteState.deletedSessionIds:[]),...(Array.isArray(localState.deletedSessionIds)?localState.deletedSessionIds:[])].map(String));
+ merged.deletedSessionIds=[...deletedSessionIds];
  const sessions=new Map();
- // Keep every distinct log from both devices. Existing IDs are deduplicated.
+ // Merge distinct logs, while honoring deletion tombstones from either device.
  for(const session of [...(Array.isArray(remoteState.sessions)?remoteState.sessions:[]),...(Array.isArray(localState.sessions)?localState.sessions:[])]){
-  if(session&&session.id!==undefined&&session.id!==null)sessions.set(String(session.id),session);
+  if(session&&session.id!==undefined&&session.id!==null&&!deletedSessionIds.has(String(session.id)))sessions.set(String(session.id),session);
  }
  merged.sessions=[...sessions.values()].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  // Merge calendar events by stable ID so devices retain each other's events.
