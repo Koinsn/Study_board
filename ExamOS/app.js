@@ -17,7 +17,7 @@ function startOfWeek(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDat
 function thisWeekMinutes(){const start=startOfWeek();return state.sessions.filter(s=>{const d=new Date(s.date+'T12:00:00');return d>=start}).reduce((n,s)=>n+Number(s.minutes||0),0)}
 function timeLabel(t){if(!t)return '';const [h,m]=t.split(':').map(Number);const suffix=h>=12?'PM':'AM';return (h%12||12)+':'+String(m).padStart(2,'0')+' '+suffix}
 function subjectOptions(selected=''){return state.subjects.map(s=>'<option '+(s.name===selected?'selected':'')+' value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join('')}
-function go(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));el('pageName').textContent={home:'Overview',calendar:'Calendar',subjects:'Subjects & notes',logs:'Study log',settings:'Settings',timetable:'Calendar',subjects:'Subjects',topics:'Reading list',tasks:'Tasks',refresh:'Refresh',beta:'Beta Lab'}[view]||'Overview';el('sidebar').classList.remove('open');}
+function go(view){try{sessionStorage.setItem('examos-active-view',view)}catch{}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));el('pageName').textContent={home:'Overview',calendar:'Calendar',subjects:'Subjects & notes',logs:'Study log',settings:'Settings',timetable:'Calendar',subjects:'Subjects',topics:'Reading list',tasks:'Tasks',refresh:'Refresh',beta:'Beta Lab'}[view]||'Overview';el('sidebar').classList.remove('open');}
 function openModal(id){const d=el(id);if(d?.showModal)d.showModal()}
 function render(){
   const now=new Date();el('todayDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
@@ -71,6 +71,7 @@ el('importFile').addEventListener('change',async e=>{const file=e.target.files?.
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
+try{const savedView=sessionStorage.getItem('examos-active-view');if(savedView&&document.getElementById('view-'+savedView))go(savedView)}catch{}
 window.ExamOS={get state(){return state},save,render,go,subjectOptions,applyCloudState(payload){if(payload&&typeof payload==='object'){state={...seed,...payload};render();}}};
 
 
