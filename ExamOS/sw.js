@@ -1,4 +1,4 @@
-const CACHE = 'examos-shell-v39';
+const CACHE = 'examos-shell-v40';
 const FILES = ['./','./index.html','./styles.css','./app.js','./study-desk.js','./focus-calendar.js','./beta-lab.js','./cloud-sync.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
