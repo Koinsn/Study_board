@@ -52,33 +52,36 @@ document.addEventListener('click',e=>{
  const status=e.target.closest('[data-topic-status]');if(status&&status.tagName==='BUTTON'){const t=topics.find(x=>x.id===status.dataset.topicStatus);if(t){t.status=status.dataset.status;saveTopics()}return}
 });
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
-topicEl('noteForm')?.addEventListener('submit',e=>{
- e.preventDefault();
- const form=e.currentTarget;
- if(!form.reportValidity())return;
+function savePersonalNote(event){
+ if(event){event.preventDefault();event.stopPropagation();}
+ const form=topicEl('noteForm');
+ if(!form||!form.reportValidity())return;
  const title=topicEl('noteTitle').value.trim();
- const subject=topicEl('noteSubject').value;
+ const subject=topicEl('noteSubject').value||'';
  const content=topicEl('noteContent').value.trim();
  if(!title||!content){alert('Please enter both a note title and note content.');return;}
  const now=todayISO();
  try{
-  if(editingPersonalNoteId){
-   const existing=personalNotes.find(x=>x.id===editingPersonalNoteId);
-   if(existing)Object.assign(existing,{title,subject,content,updated:now});
-   else personalNotes.push({id:'note-'+Date.now(),title,subject,content,created:now,updated:now});
-  }else personalNotes.push({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'note-'+Date.now(),title,subject,content,created:now,updated:now});
-  localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));
-  const verified=JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');
-  if(!Array.isArray(verified)||!verified.length)throw new Error('The browser did not confirm the note was stored.');
+  const next=personalNotes.slice();
+  const existing=editingPersonalNoteId?next.find(x=>x.id===editingPersonalNoteId):null;
+  if(existing)Object.assign(existing,{title,subject,content,updated:now});
+  else next.push({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'note-'+Date.now(),title,subject,content,created:now,updated:now});
+  localStorage.setItem(NOTES_KEY,JSON.stringify(next));
+  const verified=JSON.parse(localStorage.getItem(NOTES_KEY)||'null');
+  const saved=Array.isArray(verified)&&verified.find(x=>x.title===title&&x.content===content);
+  if(!saved)throw new Error('Browser storage verification failed.');
   personalNotes=verified;
   editingPersonalNoteId=null;
   renderPersonalNotes();
   topicEl('noteModal').close();
+  form.reset();
  }catch(error){
-  console.error('ExamOS could not save this note:',error);
-  alert('ExamOS could not save this note on this device. Check browser storage permissions and try again. Details: '+error.message);
+  console.error('ExamOS note save failed:',error);
+  alert('Could not save note: '+error.message);
  }
-});
+}
+topicEl('noteForm')?.addEventListener('submit',savePersonalNote);
+topicEl('saveNoteBtn')?.addEventListener('click',event=>{event.preventDefault();savePersonalNote(event);});
 topicEl('noteModal')?.querySelectorAll('[data-close="noteModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('noteModal').close()));
 topicEl('noteModal')?.addEventListener('click',e=>{if(e.target===topicEl('noteModal'))topicEl('noteModal').close()});
 topicEl('topicModal')?.querySelectorAll('[data-close="topicModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('topicModal').close()));
