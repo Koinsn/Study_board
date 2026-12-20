@@ -1,9 +1,21 @@
 /* Topic-first study desk. Subject topics are deliberately user-entered until the official old-curriculum syllabus is verified. */
 const TOPIC_KEY='examos-topics-v1';
+const NOTES_KEY='examos-notes-v1';
+let personalNotes=readPersonalNotes();
+let editingPersonalNoteId=null;
 const topicSeed=[];
 let topics=readTopics();
 let editingNoteId=null;
 window.ExamOSDesk={get topics(){return topics}};
+function readPersonalNotes(){try{const v=JSON.parse(localStorage.getItem(NOTES_KEY));return Array.isArray(v)?v:[]}catch{return []}}
+function savePersonalNotes(){localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));renderPersonalNotes()}
+function renderPersonalNotes(){
+ const list=topicEl('notesList');if(!list)return;
+ list.innerHTML=personalNotes.length?personalNotes.slice().sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||'')).map(n=>'<article class="personal-note-card"><div class="personal-note-meta"><span>'+(n.subject?topicEsc(n.subject):'General note')+'</span><small>'+topicEsc(n.updated||n.created||'')+'</small></div><h3>'+topicEsc(n.title)+'</h3><p>'+topicEsc(n.content)+'</p><div class="personal-note-actions"><button type="button" class="quiet-btn" data-edit-note="'+n.id+'">Edit</button><button type="button" class="quiet-btn" data-delete-note="'+n.id+'">Delete</button></div></article>').join(''):'<div class="empty-state">No notes yet. Create a note whenever you want to save an explanation, formula, idea, or reminder.</div>';
+}
+function openPersonalNote(id=null){
+ editingPersonalNoteId=id;const n=personalNotes.find(x=>x.id===id);topicEl('noteModalTitle').textContent=n?'Edit note':'Create a note';topicEl('noteTitle').value=n?.title||'';topicEl('noteSubject').value=n?.subject||'';topicEl('noteContent').value=n?.content||'';topicEl('noteModal').showModal();
+}
 function readTopics(){try{const v=JSON.parse(localStorage.getItem(TOPIC_KEY));return Array.isArray(v)?v:topicSeed}catch{return topicSeed}}
 function saveTopics(){localStorage.setItem(TOPIC_KEY,JSON.stringify(topics));renderDesk()}
 function todayISO(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
@@ -20,7 +32,8 @@ function renderDesk(){
  if(topicEl('topicProgress'))topicEl('topicProgress').textContent=count?done+' / '+count+' topics studied':'No topics added';
  if(topicEl('topicProgressBar'))topicEl('topicProgressBar').style.width=(count?done/count*100:0)+'%';
  if(topicEl('revisionCount'))topicEl('revisionCount').textContent=rev;
- if(topicEl('topicList'))topicEl('topicList').innerHTML=topics.length?topics.map(t=>'<article class="topic-row topic-row-with-notes"><div class="topic-main"><small>'+topicEsc(t.subject)+'</small><b>'+topicEsc(t.title)+'</b>'+(t.note?'<p class="topic-reference">'+topicEsc(t.note)+'</p>':'')+'<button class="topic-note-toggle" type="button" data-note-toggle="'+t.id+'">'+(t.notes?'Edit study notes':'＋ Write study notes')+'</button>'+(editingNoteId===t.id?'<div class="topic-note-editor"><textarea data-note-input="'+t.id+'" rows="6" placeholder="Write explanations, formulas, examples, questions, or where you stopped…">'+topicEsc(t.notes||'')+'</textarea><div><button class="primary-btn" type="button" data-note-save="'+t.id+'">Save notes</button><button class="quiet-btn" type="button" data-note-cancel>Cancel</button></div></div>':'')+'</div><select data-topic-status="'+t.id+'" aria-label="Topic status"><option value="unread" '+(t.status==='unread'?'selected':'')+'>Not read</option><option value="reading" '+(t.status==='reading'?'selected':'')+'>In progress</option><option value="learned" '+(t.status==='learned'?'selected':'')+'>Studied</option><option value="revision" '+(t.status==='revision'?'selected':'')+'>Needs revision</option></select><button class="topic-delete" data-topic-delete="'+t.id+'" aria-label="Delete topic">×</button></article>').join(''):'<div class="empty-state">No topics yet. Add a chapter or topic to start tracking what you read.</div>';
+ if(topicEl('topicList'))topicEl('topicList').innerHTML=topics.length?topics.map(t=>'<article class="topic-row"><div class="topic-main"><small>'+topicEsc(t.subject)+'</small><b>'+topicEsc(t.title)+'</b>'+(t.note?'<p>'+topicEsc(t.note)+'</p>':'')+'</div><select data-topic-status="'+t.id+'" aria-label="Topic status"><option value="unread" '+(t.status==='unread'?'selected':'')+'>Not read</option><option value="reading" '+(t.status==='reading'?'selected':'')+'>In progress</option><option value="learned" '+(t.status==='learned'?'selected':'')+'>Studied</option><option value="revision" '+(t.status==='revision'?'selected':'')+'>Needs revision</option></select><button class="topic-delete" data-topic-delete="'+t.id+'" aria-label="Delete topic">×</button></article>').join(''):'<div class="empty-state">No topics yet. Add a chapter or topic to start tracking what you read.</div>';
+ renderPersonalNotes();
 }
 function openStudyTopic(id){
  const t=topics.find(x=>x.id===id);if(!t)return;t.status='reading';saveTopics();
@@ -33,10 +46,17 @@ document.addEventListener('click',e=>{
  const noteToggle=e.target.closest('[data-note-toggle]');if(noteToggle){editingNoteId=noteToggle.dataset.noteToggle;renderDesk();return}
  const noteSave=e.target.closest('[data-note-save]');if(noteSave){const t=topics.find(x=>x.id===noteSave.dataset.noteSave);const field=topicEl('topicList')?.querySelector('[data-note-input="'+noteSave.dataset.noteSave+'"]');if(t&&field){t.notes=field.value;editingNoteId=null;saveTopics()}return}
  if(e.target.closest('[data-note-cancel]')){editingNoteId=null;renderDesk();return}
+ const editNote=e.target.closest('[data-edit-note]');if(editNote){openPersonalNote(editNote.dataset.editNote);return}
+ const deleteNote=e.target.closest('[data-delete-note]');if(deleteNote){if(confirm('Delete this note?')){personalNotes=personalNotes.filter(n=>n.id!==deleteNote.dataset.deleteNote);savePersonalNotes()}return}
  const del=e.target.closest('[data-topic-delete]');if(del){topics=topics.filter(t=>t.id!==del.dataset.topicDelete);saveTopics();return}
  const status=e.target.closest('[data-topic-status]');if(status&&status.tagName==='BUTTON'){const t=topics.find(x=>x.id===status.dataset.topicStatus);if(t){t.status=status.dataset.status;saveTopics()}return}
 });
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
+topicEl('noteForm')?.addEventListener('submit',e=>{e.preventDefault();const title=topicEl('noteTitle').value.trim(),subject=topicEl('noteSubject').value,content=topicEl('noteContent').value.trim();if(!title||!content)return;const now=todayISO();if(editingPersonalNoteId){const n=personalNotes.find(x=>x.id===editingPersonalNoteId);if(n)Object.assign(n,{title,subject,content,updated:now})}else personalNotes.push({id:crypto.randomUUID(),title,subject,content,created:now,updated:now});editingPersonalNoteId=null;localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));topicEl('noteModal').close();renderPersonalNotes()});
+topicEl('noteModal')?.querySelectorAll('[data-close="noteModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('noteModal').close()));
+topicEl('noteModal')?.addEventListener('click',e=>{if(e.target===topicEl('noteModal'))topicEl('noteModal').close()});
+topicEl('topicModal')?.querySelectorAll('[data-close="topicModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('topicModal').close()));
+topicEl('topicModal')?.addEventListener('click',e=>{if(e.target===topicEl('topicModal'))topicEl('topicModal').close()});
 topicEl('topicForm')?.addEventListener('submit',e=>{e.preventDefault();const subject=topicEl('newTopicSubject').value,title=topicEl('newTopicTitle').value.trim(),note=topicEl('newTopicNote').value.trim();if(!title)return;topics.push({id:crypto.randomUUID(),subject,title,note,status:'unread',created:todayISO()});topicEl('newTopicTitle').value='';topicEl('newTopicNote').value='';topicEl('topicModal').close();saveTopics()});
 topicEl('studyForm')?.addEventListener('submit',e=>{e.preventDefault();const subject=topicEl('studySubject').value,title=topicEl('studyTopic').value.trim(),minutes=Number(topicEl('studyDuration').value),note=topicEl('studyNote').value.trim(),confidence=topicEl('studyConfidence').value;const t=topics.find(x=>x.subject===subject&&x.title===title);if(t)t.status=confidence==='low'?'revision':'learned';state.sessions.push({id:crypto.randomUUID(),date:todayISO(),subject,minutes,note:title+(note?' — '+note:''),confidence});save();saveTopics();topicEl('studyModal').close()});
 document.addEventListener('click',e=>{const close=e.target.closest('[data-close]');if(close)topicEl(close.dataset.close)?.close()});
