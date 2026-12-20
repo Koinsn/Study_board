@@ -541,3 +541,16 @@ body[data-theme="dark"] .nav-item:hover,body[data-theme="dark"] .nav-item.active
 body[data-theme="dark"] .sync-note{border-color:#3b4940}
 body[data-theme="dark"] .primary-btn{background:#718477;color:#fff}
 body[data-theme="dark"] .secondary-btn{background:#2a3730;border-color:#405047;color:#e2e9e2}
+
+
+/* ExamOS cloud account controls */
+.sync-auth-box{display:grid;gap:10px;margin:16px 0 10px;max-width:420px}
+.sync-auth-box p{margin:0;color:var(--muted);font-size:12px}
+.sync-auth-box small{color:var(--muted);font-size:11px;line-height:1.5}
+.sync-email-label{font-size:12px;font-weight:650}
+.sync-auth-box input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:var(--surface, #fff);color:inherit;font:inherit}
+.sync-auth-box button{justify-self:start}
+.sync-account{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px}
+.status-dot[data-state="ok"]{background:#36ad78;box-shadow:0 0 0 4px #36ad7820}
+.status-dot[data-state="busy"]{background:#eab65a;box-shadow:0 0 0 4px #eab65a20}
+.status-dot[data-state="error"]{background:#df6262;box-shadow:0 0 0 4px #df626220}
