@@ -7,7 +7,7 @@ const FOCUS_KEY='examos-focus-session-v1';
 const PENDING_FOCUS='examos-focus-pending-v1';
 const $=id=>document.getElementById(id);
 let client=null,user=null,suppress=false,syncing=false,authBusy=false;
-let focusChannel=null;
+let focusChannel=null,pushTimer=null;
 const rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
 const dirtyKey=key=>'examos-cloud-dirty:'+key;
 function isDirty(key){return localStorage.getItem(dirtyKey(key))==='1'}
@@ -39,12 +39,15 @@ async function pushKey(key){
  catch(e){console.error('ExamOS cloud save failed',e);status('Offline or cloud unavailable. Your changes are safe on this device and will retry automatically.','error');throw e}
 }
 async function pushPending(){
- if(!user||!navigator.onLine||syncing)return;
- syncing=true;let failed=false;
- try{for(const key of KEYS){if(isDirty(key)){try{await pushKey(key)}catch{failed=true}}}}
+ if(!user||!navigator.onLine)return;
+ if(syncing){schedulePendingPush(500);return}
+ syncing=true;let failed=false,attempted=false;
+ try{for(const key of KEYS){if(isDirty(key)){attempted=true;try{await pushKey(key)}catch{failed=true}}}}
  finally{syncing=false}
- if(!failed)status('All changes synced.','ok');
+ if(failed)status('Some changes are still waiting to sync. Your local data is safe; reconnect or use Sync now to retry.','error');
+ else if(attempted)status('All changes synced.','ok');
 }
+function schedulePendingPush(delay=700){if(pushTimer)clearTimeout(pushTimer);pushTimer=setTimeout(()=>{pushTimer=null;pushPending()},delay)}
 function mergeStudySnapshots(local,remote){
  const localState=local&&typeof local==='object'?local:{};
  const remoteState=remote&&typeof remote==='object'?remote:{};
@@ -115,15 +118,16 @@ function watchFocusSession(){
  fetchFocusSession();flushPendingFocus();
 }
 window.ExamOSCloud={publishFocusSession,getFocusSession,isConnected:()=>!!user};
-window.addEventListener('online',()=>{if(user){flushPendingFocus();fetchFocusSession()}});
+window.addEventListener('online',()=>{if(user){schedulePendingPush(150);flushPendingFocus();fetchFocusSession()}});
 
-function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key)}
+function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key);if(user){status('Saved on this device · syncing changes…','busy');schedulePendingPush()}}
 function showAuth(){
  const box=$('syncAuthBox');if(!box)return;
  box.innerHTML=user?'<div class="sync-account"><span>Connected as <b>'+escapeHtml(user.user_metadata?.username||user.email?.split('@')[0]||'ExamOS user')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncUsername">Username</label><input id="syncUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"><label class="sync-email-label" for="syncPassword">Password</label><input id="syncPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="syncCreateBtn">Create account</button><button type="button" class="secondary-btn" id="syncLoginBtn">Sign in</button></div><small>No email address is needed. Use the same private username and password on your PC and phone. Keep your password private.</small>';
  $('syncCreateBtn')?.addEventListener('click',()=>authenticate('create'));$('syncLoginBtn')?.addEventListener('click',()=>authenticate('login'));$('syncSignOutBtn')?.addEventListener('click',signOut);
 }
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function manualSync(){if(!user){status('Sign in to sync your data.','error');return}const b=$('syncNowBtn');if(b)b.disabled=true;try{await pullAndPushFirstSync();await fetchFocusSession();await flushPendingFocus()}finally{if(b)b.disabled=false}}
+ function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function credentials(){const username=$('syncUsername')?.value.trim().toLowerCase(),password=$('syncPassword')?.value||'';if(!username||! /^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)){status('Username must be 3–24 characters: letters, numbers, _ or -; start with a letter or number.','error');return null}if(password.length<8){status('Use a password with at least 8 characters.','error');return null}return {username,password,email:username+'@accounts.examos.invalid'}}
 async function authenticate(mode){
  if(authBusy)return;const input=credentials();if(!input)return;authBusy=true;
@@ -150,5 +154,5 @@ async function start(){
  const original=Storage.prototype.setItem;
  Storage.prototype.setItem=function(key,value){const result=original.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
 }
-document.addEventListener('DOMContentLoaded',()=>{const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';start().catch(e=>{console.error(e);status('Cloud sync could not start: '+e.message,'error')})});
+document.addEventListener('DOMContentLoaded',()=>{const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';const syncButton=$('syncNowBtn');syncButton?.addEventListener('click',manualSync);start().catch(e=>{console.error(e);status('Cloud sync could not start: '+e.message,'error')})});
 })();
