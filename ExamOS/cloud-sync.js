@@ -45,6 +45,18 @@ async function pushPending(){
  finally{syncing=false}
  if(!failed)status('All changes synced.','ok');
 }
+function mergeStudySnapshots(local,remote){
+ const localState=local&&typeof local==='object'?local:{};
+ const remoteState=remote&&typeof remote==='object'?remote:{};
+ const merged={...(isDirty('examos-study-v1')?remoteState:localState),...(isDirty('examos-study-v1')?localState:remoteState)};
+ const sessions=new Map();
+ // Keep every distinct log from both devices. Existing IDs are deduplicated.
+ for(const session of [...(Array.isArray(remoteState.sessions)?remoteState.sessions:[]),...(Array.isArray(localState.sessions)?localState.sessions:[])]){
+  if(session&&session.id!==undefined&&session.id!==null)sessions.set(String(session.id),session);
+ }
+ merged.sessions=[...sessions.values()].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ return merged;
+}
 async function pullAndPushFirstSync(){
  if(syncing||!user)return;
  if(!navigator.onLine){status('You are offline. ExamOS is using this device; changes will sync when internet returns.','');return}
@@ -55,9 +67,16 @@ async function pullAndPushFirstSync(){
   const remote=new Map((data||[]).map(r=>[r.record_key,r.payload]));
   const writes=[];
   for(const key of KEYS){
-   if(isDirty(key)){const payload=localPayload(key);if(payload!==null)writes.push({user_id:user.id,record_key:key,payload,updated_at:new Date().toISOString()});}
+   const local=localPayload(key);
+   if(key==='examos-study-v1'&&remote.has(key)){
+    const cloud=remote.get(key);
+    const merged=mergeStudySnapshots(local,cloud);
+    setLocal(key,merged);
+    if(JSON.stringify(merged)!==JSON.stringify(cloud))writes.push({user_id:user.id,record_key:key,payload:merged,updated_at:new Date().toISOString()});
+   }
+   else if(isDirty(key)){if(local!==null)writes.push({user_id:user.id,record_key:key,payload:local,updated_at:new Date().toISOString()});}
    else if(remote.has(key)){setLocal(key,remote.get(key));}
-   else{const payload=localPayload(key);if(payload!==null)writes.push({user_id:user.id,record_key:key,payload,updated_at:new Date().toISOString()});}
+   else if(local!==null){writes.push({user_id:user.id,record_key:key,payload:local,updated_at:new Date().toISOString()});}
   }
   if(writes.length){const result=await client.from('examos_sync_records').upsert(writes,{onConflict:'user_id,record_key'});if(result.error)throw result.error;for(const row of writes)clearDirty(row.record_key)}
   applyInMemory();status('Synced on app open. Refresh the page whenever you want to sync again.','ok');
