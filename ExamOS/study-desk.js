@@ -10,6 +10,8 @@ function topicEl(id){return document.getElementById(id)}
 function topicStateLabel(s){return ({unread:'Not read',reading:'In progress',learned:'Studied',revision:'Needs revision'})[s]||'Not read'}
 function nextTopic(){const pending=topics.filter(t=>t.status!=='learned');const due=pending.filter(t=>t.status==='revision');return due[0]||pending.find(t=>t.status==='reading')||pending[0]||null}
 function renderDesk(){
+ const subjectOptions=state.subjects.map(s=>'<option value="'+topicEsc(s.name)+'">'+topicEsc(s.name)+'</option>').join('');
+ for(const id of ['newTopicSubject','studySubject']){const select=topicEl(id);if(select&&!select.options.length)select.innerHTML=subjectOptions;}
  const next=nextTopic();const card=topicEl('nextTopicCard');
  if(card)card.innerHTML=next?'<div class="next-subject">'+topicEsc(next.subject)+'</div><h2>'+topicEsc(next.title)+'</h2><p>'+(next.status==='revision'?'This topic is marked for revision.':next.status==='reading'?'Continue where you stopped.':'Start with this topic from your reading list.')+'</p><div class="next-actions"><button class="primary-btn" data-topic-start="'+next.id+'">Start studying</button><button class="quiet-btn" data-topic-status="'+next.id+'" data-status="revision">Mark for revision</button></div>':'<div class="empty-state">Your reading list is empty. Add topics from your confirmed syllabus to build today's study queue.</div>';
  const count=topics.length,done=topics.filter(t=>t.status==='learned').length,rev=topics.filter(t=>t.status==='revision').length;
@@ -31,4 +33,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
 topicEl('topicForm')?.addEventListener('submit',e=>{e.preventDefault();const subject=topicEl('newTopicSubject').value,title=topicEl('newTopicTitle').value.trim(),note=topicEl('newTopicNote').value.trim();if(!title)return;topics.push({id:crypto.randomUUID(),subject,title,note,status:'unread',created:todayISO()});topicEl('newTopicTitle').value='';topicEl('newTopicNote').value='';topicEl('topicModal').close();saveTopics()});
 topicEl('studyForm')?.addEventListener('submit',e=>{e.preventDefault();const subject=topicEl('studySubject').value,title=topicEl('studyTopic').value.trim(),minutes=Number(topicEl('studyDuration').value),note=topicEl('studyNote').value.trim(),confidence=topicEl('studyConfidence').value;const t=topics.find(x=>x.subject===subject&&x.title===title);if(t)t.status=confidence==='low'?'revision':'learned';state.sessions.push({id:crypto.randomUUID(),date:todayISO(),subject,minutes,note:title+(note?' — '+note:''),confidence});save();saveTopics();topicEl('studyModal').close()});
+document.addEventListener('click',e=>{const close=e.target.closest('[data-close]');if(close)topicEl(close.dataset.close)?.close()});
 renderDesk();
