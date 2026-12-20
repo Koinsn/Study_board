@@ -53,7 +53,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
 function savePersonalNote(event){
- if(event){event.preventDefault();event.stopImmediatePropagation();}
+ if(event)event.preventDefault();
  const form=topicEl('noteForm');
  if(!form||!form.reportValidity())return;
  const title=topicEl('noteTitle').value.trim();
