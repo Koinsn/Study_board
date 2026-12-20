@@ -4,7 +4,7 @@ const SUPABASE_URL='https://fqlzockpatvxnqciquae.supabase.co';
 const SUPABASE_KEY='sb_publishable_ghrTT5m0dFCzXXSx0Qi0HA_R0R6FrdH';
 const KEYS=['examos-study-v1','examos-topics-v1','examos-notes-v1','examos-beta-lab-v1'];
 const $=id=>document.getElementById(id);
-let client=null,user=null,suppress=false,pushTimer=null,syncing=false,authBusy=false;
+let client=null,user=null,suppress=false,syncing=false,authBusy=false;
 const rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
 const dirtyKey=key=>'examos-cloud-dirty:'+key;
 function isDirty(key){return localStorage.getItem(dirtyKey(key))==='1'}
@@ -61,7 +61,7 @@ async function pullAndPushFirstSync(){
  }catch(e){console.error('ExamOS initial cloud sync failed',e);status('Cloud unavailable. Your study data remains saved on this device and will retry.','error')}
  finally{syncing=false}
 }
-function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key);if(!user||!navigator.onLine)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushPending(),700)}
+function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key)}
 function showAuth(){
  const box=$('syncAuthBox');if(!box)return;
  box.innerHTML=user?'<div class="sync-account"><span>Connected as <b>'+escapeHtml(user.user_metadata?.username||user.email?.split('@')[0]||'ExamOS user')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncUsername">Username</label><input id="syncUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"><label class="sync-email-label" for="syncPassword">Password</label><input id="syncPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="syncCreateBtn">Create account</button><button type="button" class="secondary-btn" id="syncLoginBtn">Sign in</button></div><small>No email address is needed. Use the same private username and password on your PC and phone. Keep your password private.</small>';
@@ -93,10 +93,6 @@ async function start(){
  });
  const original=Storage.prototype.setItem;
  Storage.prototype.setItem=function(key,value){const result=original.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
- window.addEventListener('online',()=>{if(user){status('Internet restored. Syncing your saved changes…','busy');pullAndPushFirstSync()}});
- window.addEventListener('offline',()=>status('Offline. Changes are saved on this device and will sync when internet returns.',''));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&navigator.onLine)pushPending()});
- setInterval(()=>{if(user&&navigator.onLine)pushPending()},10000);
 }
 document.addEventListener('DOMContentLoaded',()=>{const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';start().catch(e=>{console.error(e);status('Cloud sync could not start: '+e.message,'error')})});
 })();
