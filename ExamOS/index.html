@@ -22,6 +22,7 @@
         <button class="nav-item active" data-view="home"><span>◫</span> Overview</button>
         <button class="nav-item" data-view="timetable"><span>▦</span> Timetable</button>
         <button class="nav-item" data-view="subjects"><span>▤</span> Subjects</button>
+        <button class="nav-item" data-view="topics"><span>▥</span> Reading list</button>
         <button class="nav-item" data-view="tasks"><span>✓</span> Tasks</button>
       </nav>
       <div class="sidebar-bottom">
@@ -43,6 +44,7 @@
           <div><div class="eyebrow">YOUR STUDY SPACE</div><h1 id="greeting">Good evening.</h1><p class="muted">A clear plan. Less admin. More actual study.</p></div>
           <div class="welcome-actions"><button class="secondary-btn" id="logSessionBtn">◷ Log study</button><button class="primary-btn" data-open="scheduleModal">＋ Add study block</button></div>
         </div>
+        <section class="focus-panel"><div class="focus-copy"><div class="eyebrow">YOUR NEXT STUDY SESSION</div><h2>Know exactly what to read next.</h2><p>Choose a topic, study it, then record what you understood and what needs another look.</p><div class="focus-stats"><span id="topicProgress">No topics added</span><span><b id="revisionCount">0</b> to revise</span></div><div class="progress-track"><span id="topicProgressBar"></span></div></div><div class="next-topic-wrap"><div class="next-label">UP NEXT</div><div id="nextTopicCard"></div></div><button class="add-topic-quick" data-open="topicModal">＋ Add syllabus topic</button></section>
         <div class="summary-grid">
           <article class="stat-card"><div class="stat-top"><span>Active subjects</span><span class="stat-icon violet">▤</span></div><strong id="activeCount">8</strong><small>Priority subjects</small></article>
           <article class="stat-card"><div class="stat-top"><span>Credit load</span><span class="stat-icon blue">◈</span></div><strong>24 <i>credits</i></strong><small>Immediate exam target</small></article>
@@ -79,6 +81,8 @@
         <div class="deferred-box"><div><b>Deferred for a later attempt</b><p>Irrigation Engineering · Sanitary Engineering</p></div><span>Not in current 24 credits</span></div>
       </section>
 
+      <section class="view" id="view-topics"><div class="page-heading"><div><div class="eyebrow">YOUR READING MAP</div><h1>Topics & chapters</h1><p class="muted">Add topics from your confirmed old-curriculum syllabus. Track each one from unread to studied or revision.</p></div><button class="primary-btn" data-open="topicModal">＋ Add topic</button></div><div class="topic-toolbar"><span>Study status is updated as you work through a topic.</span><span>Unverified syllabus topics should not be added as confirmed.</span></div><div class="panel topic-list-panel" id="topicList"></div></section>
+
       <section class="view" id="view-tasks">
         <div class="page-heading"><div><div class="eyebrow">SMALL STEPS, EVERY DAY</div><h1>Tasks</h1><p class="muted">Keep task entry short. Add a subject or due date only when it helps.</p></div></div>
         <form id="taskForm" class="panel task-create"><input id="taskInput" placeholder="Add a task…" maxlength="120" required><select id="taskSubject"><option value="">No subject</option></select><button class="primary-btn">Add task</button></form>
@@ -98,6 +102,8 @@
     </form>
   </dialog>
   <dialog class="modal" id="sessionModal"><form method="dialog" id="sessionForm"><div class="modal-head"><div><div class="eyebrow">RECORD THE WORK</div><h2>Log study session</h2></div><button class="close-btn" aria-label="Close">×</button></div><label>Subject<select id="sessionSubject" required></select></label><label>Minutes studied<input id="sessionMinutes" type="number" min="1" max="720" value="60" required></label><label>What did you work on? <input id="sessionNote" maxlength="120" placeholder="Optional"></label><button class="primary-btn modal-submit">Save session</button></form></dialog>
-  <script src="./app.js"></script>
+  <dialog class="modal" id="topicModal"><form id="topicForm"><div class="modal-head"><div><div class="eyebrow">BUILD YOUR READING MAP</div><h2>Add a syllabus topic</h2></div><button type="button" class="close-btn" data-close="topicModal">×</button></div><label>Subject<select id="newTopicSubject" required></select></label><label>Chapter or topic<input id="newTopicTitle" maxlength="140" placeholder="e.g. Bending moment diagrams" required></label><label>Optional note<input id="newTopicNote" maxlength="180" placeholder="Page, lecture, or what to cover"></label><button class="primary-btn modal-submit">Add to reading list</button></form></dialog>
+  <dialog class="modal" id="studyModal"><form id="studyForm"><div class="modal-head"><div><div class="eyebrow">STUDY SESSION</div><h2>What did you study?</h2></div><button type="button" class="close-btn" data-close="studyModal">×</button></div><label>Subject<select id="studySubject" required></select></label><label>Topic<input id="studyTopic" required></label><label>Study duration<select id="studyDuration"><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label><label>How well did you understand it?<select id="studyConfidence"><option value="high">I understand it</option><option value="medium" selected>Mostly understood</option><option value="low">Need to revise</option></select></label><label>What did you read / where did you stop? <input id="studyNote" maxlength="180" placeholder="Optional short note"></label><button class="primary-btn modal-submit">Finish session</button></form></dialog>
+  <script src="./app.js"></script><script src="./study-desk.js"></script>
 </body>
 </html>
