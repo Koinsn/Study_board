@@ -14,10 +14,19 @@ const status=(message,kind='')=>{const p=$('accountSyncText'),b=$('syncStatusLab
 function localPayload(key){const raw=localStorage.getItem(key);if(raw!==null){try{return JSON.parse(raw)}catch{return null}}if(key==='examos-study-v1'&&window.ExamOS)return window.ExamOS.state;if(key==='examos-topics-v1')return window.ExamOSDesk?.topics||[];if(key==='examos-notes-v1')return window.ExamOSDesk?.personalNotes||[];if(key==='examos-beta-lab-v1')return {cards:[],questions:[],scores:[]};return null}
 function setLocal(key,payload){suppress=true;try{rawSet.call(localStorage,key,JSON.stringify(payload))}finally{suppress=false}}
 function applyInMemory(){
+ // Cloud data updates must never throw the user back to Overview or disturb the open screen.
+ const activeView=document.querySelector('.view.active')?.id;
+ const activeNav=document.querySelector('.nav-item[data-view].active')?.dataset.view;
+ const pageName=$('pageName')?.textContent;
+ const sidebarWasOpen=$('sidebar')?.classList.contains('open');
  const study=localPayload('examos-study-v1');
  if(study&&window.ExamOS?.applyCloudState)window.ExamOS.applyCloudState(study);
  window.ExamOSDesk?.applyCloudData?.({topics:localPayload('examos-topics-v1'),notes:localPayload('examos-notes-v1')});
  window.ExamOSFocus?.refresh?.();
+ if(activeView){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===activeView));}
+ if(activeNav){document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===activeNav));}
+ if($('pageName')&&pageName)$('pageName').textContent=pageName;
+ if(sidebarWasOpen)$('sidebar')?.classList.add('open');
  window.dispatchEvent(new CustomEvent('examos:cloud-updated'));
 }
 async function pushKey(key){
@@ -96,7 +105,7 @@ async function start(){
  window.addEventListener('online',()=>{if(user){status('Internet restored. Syncing your saved changes…','busy');pullAndPushFirstSync()}});
  window.addEventListener('offline',()=>status('Offline. Changes are saved on this device and will sync when internet returns.',''));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&navigator.onLine)pushPending()});
- setInterval(()=>{if(user&&navigator.onLine)pushPending()},15000);
+ setInterval(()=>{if(user&&navigator.onLine)pushPending()},10000);
 }
 document.addEventListener('DOMContentLoaded',()=>{const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';start().catch(e=>{console.error(e);status('Cloud sync could not start: '+e.message,'error')})});
 })();
