@@ -52,7 +52,33 @@ document.addEventListener('click',e=>{
  const status=e.target.closest('[data-topic-status]');if(status&&status.tagName==='BUTTON'){const t=topics.find(x=>x.id===status.dataset.topicStatus);if(t){t.status=status.dataset.status;saveTopics()}return}
 });
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
-topicEl('noteForm')?.addEventListener('submit',e=>{e.preventDefault();const title=topicEl('noteTitle').value.trim(),subject=topicEl('noteSubject').value,content=topicEl('noteContent').value.trim();if(!title||!content)return;const now=todayISO();if(editingPersonalNoteId){const n=personalNotes.find(x=>x.id===editingPersonalNoteId);if(n)Object.assign(n,{title,subject,content,updated:now})}else personalNotes.push({id:crypto.randomUUID(),title,subject,content,created:now,updated:now});editingPersonalNoteId=null;localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));topicEl('noteModal').close();renderPersonalNotes()});
+topicEl('noteForm')?.addEventListener('submit',e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ if(!form.reportValidity())return;
+ const title=topicEl('noteTitle').value.trim();
+ const subject=topicEl('noteSubject').value;
+ const content=topicEl('noteContent').value.trim();
+ if(!title||!content){alert('Please enter both a note title and note content.');return;}
+ const now=todayISO();
+ try{
+  if(editingPersonalNoteId){
+   const existing=personalNotes.find(x=>x.id===editingPersonalNoteId);
+   if(existing)Object.assign(existing,{title,subject,content,updated:now});
+   else personalNotes.push({id:'note-'+Date.now(),title,subject,content,created:now,updated:now});
+  }else personalNotes.push({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'note-'+Date.now(),title,subject,content,created:now,updated:now});
+  localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));
+  const verified=JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');
+  if(!Array.isArray(verified)||!verified.length)throw new Error('The browser did not confirm the note was stored.');
+  personalNotes=verified;
+  editingPersonalNoteId=null;
+  renderPersonalNotes();
+  topicEl('noteModal').close();
+ }catch(error){
+  console.error('ExamOS could not save this note:',error);
+  alert('ExamOS could not save this note on this device. Check browser storage permissions and try again. Details: '+error.message);
+ }
+});
 topicEl('noteModal')?.querySelectorAll('[data-close="noteModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('noteModal').close()));
 topicEl('noteModal')?.addEventListener('click',e=>{if(e.target===topicEl('noteModal'))topicEl('noteModal').close()});
 topicEl('topicModal')?.querySelectorAll('[data-close="topicModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('topicModal').close()));
