@@ -154,6 +154,27 @@ function applyRealtimeRecord(row){
  applyInMemory();
  status('Live update received from your other device.','ok');
 }
+async function pullRealtimeSnapshot(){
+ if(!user||!client||!navigator.onLine||syncing)return;
+ syncing=true;
+ try{
+  const {data,error}=await client.from('examos_sync_records').select('record_key,payload').eq('user_id',user.id);
+  if(error)throw error;
+  const remote=new Map((data||[]).map(r=>[r.record_key,r.payload]));
+  for(const key of KEYS){
+   if(!remote.has(key)||isDirty(key))continue;
+   const incoming=remote.get(key);
+   if(key==='examos-study-v1'){
+    const merged=mergeStudySnapshots(localPayload(key),incoming);
+    setLocal(key,merged);
+    if(JSON.stringify(merged)!==JSON.stringify(incoming)){markDirty(key)}
+   }else setLocal(key,incoming);
+  }
+  applyInMemory();
+  status('Latest account data received.','ok');
+ }catch(e){console.error('ExamOS realtime refresh failed',e);status('Could not fetch the latest cloud data. Local data is safe.','error')}
+ finally{syncing=false;if(KEYS.some(isDirty))schedulePendingPush(250)}
+}
 function watchRealtime(){
  if(!user||!client)return;
  if(focusChannel){client.removeChannel(focusChannel);focusChannel=null}
@@ -161,6 +182,7 @@ function watchRealtime(){
   .on('postgres_changes',{event:'*',schema:'public',table:'examos_sync_records',filter:'user_id=eq.'+user.id},change=>{
    if(change.eventType==='DELETE')return;
    applyRealtimeRecord(change.new);
+   pullRealtimeSnapshot();
   }).subscribe((state,error)=>{
    if(state==='SUBSCRIBED')status('Live sync connected. Changes appear on your other signed-in devices.','ok');
    else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){console.error('ExamOS realtime channel error',error);status('Live sync connection interrupted. Local saves continue; reconnecting…','error')}
