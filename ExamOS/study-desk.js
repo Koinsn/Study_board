@@ -2,6 +2,7 @@
 const TOPIC_KEY='examos-topics-v1';
 const topicSeed=[];
 let topics=readTopics();
+window.ExamOSDesk={get topics(){return topics}};
 function readTopics(){try{const v=JSON.parse(localStorage.getItem(TOPIC_KEY));return Array.isArray(v)?v:topicSeed}catch{return topicSeed}}
 function saveTopics(){localStorage.setItem(TOPIC_KEY,JSON.stringify(topics));renderDesk()}
 function todayISO(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
