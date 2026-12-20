@@ -8,12 +8,26 @@ create table if not exists public.examos_sync_records (
     'examos-study-v1',
     'examos-topics-v1',
     'examos-notes-v1',
-    'examos-beta-lab-v1'
+    'examos-beta-lab-v1',
+    'examos-focus-session-v1'
   )),
   payload jsonb not null,
   updated_at timestamptz not null default now(),
   primary key (user_id, record_key)
 );
+
+-- Migration: allow the account-wide focus session event record.
+alter table public.examos_sync_records
+  drop constraint if exists examos_sync_records_record_key_check;
+alter table public.examos_sync_records
+  add constraint examos_sync_records_record_key_check
+  check (record_key in (
+    'examos-study-v1',
+    'examos-topics-v1',
+    'examos-notes-v1',
+    'examos-beta-lab-v1',
+    'examos-focus-session-v1'
+  ));
 
 alter table public.examos_sync_records enable row level security;
 
