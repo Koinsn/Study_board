@@ -4,7 +4,7 @@ const SUPABASE_URL='https://fqlzockpatvxnqciquae.supabase.co';
 const SUPABASE_KEY='sb_publishable_ghrTT5m0dFCzXXSx0Qi0HA_R0R6FrdH';
 const KEYS=['examos-study-v1','examos-topics-v1','examos-notes-v1','examos-beta-lab-v1'];
 const $=id=>document.getElementById(id);
-let client=null,user=null,channel=null,suppress=false,pushTimer=null,syncing=false;
+let client=null,user=null,channel=null,suppress=false,pushTimer=null,syncing=false;\nconst rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;\nconst dirtyKey=key=>'examos-cloud-dirty:'+key;\nfunction isDirty(key){return localStorage.getItem(dirtyKey(key))==='1'}\nfunction markDirty(key){rawSet.call(localStorage,dirtyKey(key),'1')}
 const status=(message,kind='')=>{const p=$('accountSyncText'),b=$('syncStatusLabel'),d=$('syncStatusDot');if(p)p.textContent=message;if(b)b.textContent=kind==='ok'?'Cloud sync enabled':kind==='busy'?'Syncing…':kind==='error'?'Sync needs attention':user?'Signed in · sync paused':'Not signed in';if(d)d.dataset.state=kind||'local';};
 function localPayload(key){
  const raw=localStorage.getItem(key);
@@ -45,7 +45,7 @@ async function pushKey(key){
  if(error){console.error('ExamOS cloud save failed',error);status('Cloud save failed. Your changes remain on this device. '+error.message,'error')}
  else status('All changes synced.','ok');
 }
-function schedulePush(key){if(suppress||!user||!KEYS.includes(key))return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushKey(key),500)}
+function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key);if(!user||!navigator.onLine)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushKey(key),500)}\nasync function pushPending(){if(!user||!navigator.onLine)return;for(const key of KEYS)if(isDirty(key))await pushKey(key)}
 function listen(){
  if(channel)client.removeChannel(channel);
  channel=client.channel('examos-sync-'+user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'examos_sync_records',filter:'user_id=eq.'+user.id},payload=>applyRemote(payload.new)).on('postgres_changes',{event:'INSERT',schema:'public',table:'examos_sync_records',filter:'user_id=eq.'+user.id},payload=>applyRemote(payload.new)).subscribe();
@@ -86,7 +86,7 @@ async function start(){
  });
  const original=Storage.prototype.setItem;
  Storage.prototype.setItem=function(key,value){const result=original.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
- window.addEventListener('online',()=>{if(user)KEYS.forEach(schedulePush)});
+ window.addEventListener('online',()=>{if(user)pushPending()});
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';
