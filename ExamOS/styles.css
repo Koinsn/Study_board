@@ -54,3 +54,103 @@ body[data-theme="dark"] .refresh-leaf{background:#302b50;color:#c0b5ff}
 .gcal-below-calendar,.gcal-subject-panel{display:none!important}
 .danger-zone{border-color:#efcccc}.danger-zone .secondary-btn{color:#ad4141;border-color:#e9caca}
 @media(max-width:760px){.gcal-toolbar{top:0;padding:8px 0 10px;z-index:50}.gcal-selected-top{top:104px;z-index:40;padding:10px 12px}.gcal-selected-top .gcal-day-events{max-height:82px}.gcal-toolbar-left{gap:4px}.gcal-create{z-index:55}}
+
+
+/* Complete dark theme coverage: navigation, calendar, forms and every study view. */
+body[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111827;--panel:#1c2637;--text:#e6eaf2;--ink:#e6eaf2;--muted:#a2aec1;
+  background:#111827;color:#e6eaf2;
+}
+body[data-theme="dark"] .main{color:#e6eaf2}
+body[data-theme="dark"] .topbar{border-color:#30394a}
+body[data-theme="dark"] .breadcrumb,body[data-theme="dark"] .today-date{color:#9aa6ba}
+body[data-theme="dark"] .breadcrumb b,body[data-theme="dark"] h1,body[data-theme="dark"] h2,
+body[data-theme="dark"] h3,body[data-theme="dark"] .stat-card>strong,
+body[data-theme="dark"] .block-name,body[data-theme="dark"] .subject-info b,
+body[data-theme="dark"] .task-row,body[data-theme="dark"] .topic-main b,
+body[data-theme="dark"] .log-entry-main b,body[data-theme="dark"] .gcal-selected-head h2{color:#e6eaf2}
+body[data-theme="dark"] .panel,body[data-theme="dark"] .stat-card,
+body[data-theme="dark"] .subject-card,body[data-theme="dark"] .log-stat,
+body[data-theme="dark"] .settings-card,body[data-theme="dark"] .gcal-calendar-card,
+body[data-theme="dark"] .gcal-day-panel,body[data-theme="dark"] .gcal-selected-top{
+  background:#1c2637;border-color:#30394a;color:#e6eaf2
+}
+body[data-theme="dark"] .nav-item{color:#b6c0d0}
+body[data-theme="dark"] .nav-item:hover,body[data-theme="dark"] .nav-item.active{background:#303b52;color:#fff}
+body[data-theme="dark"] .mobile-menu{color:#e6eaf2}
+body[data-theme="dark"] .secondary-btn,body[data-theme="dark"] .theme-choice,
+body[data-theme="dark"] .settings-actions .import-label,body[data-theme="dark"] .task-create select,
+body[data-theme="dark"] .subject-card select,body[data-theme="dark"] .topic-row select,
+body[data-theme="dark"] .timer-controls select,body[data-theme="dark"] .timer-controls input,
+body[data-theme="dark"] .setting-field select,body[data-theme="dark"] .quick-task,
+body[data-theme="dark"] .quick-task input,body[data-theme="dark"] .task-create input{
+  background:#151f30;color:#e6eaf2;border-color:#3a465a
+}
+body[data-theme="dark"] .secondary-btn:hover,body[data-theme="dark"] .theme-choice.active{
+  background:#302b50;color:#d2caff;border-color:#7669ce
+}
+body[data-theme="dark"] .study-block,body[data-theme="dark"] .day-column,
+body[data-theme="dark"] .subject-mini,body[data-theme="dark"] .empty-state,
+body[data-theme="dark"] .help-tip,body[data-theme="dark"] .deferred-box{
+  background:#202c3f;color:#dce3ef;border-color:#354258
+}
+body[data-theme="dark"] .task-row,body[data-theme="dark"] .topic-row,
+body[data-theme="dark"] .log-entry,body[data-theme="dark"] .gcal-event-detail{border-color:#30394a}
+body[data-theme="dark"] .day-chip,body[data-theme="dark"] .calendar-day{
+  background:#202c3f;color:#e6eaf2;border-color:#354258
+}
+body[data-theme="dark"] .day-chip.today,body[data-theme="dark"] .calendar-day.today,
+body[data-theme="dark"] .calendar-day.selected{background:#302b50;border-color:#7669ce}
+body[data-theme="dark"] .calendar-day .bs-day,body[data-theme="dark"] .calendar-weekdays span,
+body[data-theme="dark"] .day-column h3,body[data-theme="dark"] .helper,
+body[data-theme="dark"] .stat-top,body[data-theme="dark"] .gcal-bs-month{color:#a7b2c4}
+body[data-theme="dark"] .modal{background:#1c2637;color:#e6eaf2;border:1px solid #3a465a}
+body[data-theme="dark"] .modal label{color:#b5bfd0}
+body[data-theme="dark"] .modal select,body[data-theme="dark"] .modal input{
+  background:#111b2b;color:#e6eaf2;border-color:#3a465a
+}
+body[data-theme="dark"] .close-btn{background:#303b50;color:#e6eaf2}
+body[data-theme="dark"] .gcal-toolbar{background:#111827;box-shadow:0 5px 12px #0005}
+body[data-theme="dark"] .gcal-create{background:#263248;color:#f2f4fa;border-color:#3b4960;box-shadow:0 4px 14px #0005}
+body[data-theme="dark"] .gcal-today,body[data-theme="dark"] .gcal-view-switch{border-color:#3a465a;color:#e6eaf2}
+body[data-theme="dark"] .gcal-view-switch button{color:#cbd4e2;border-color:#3a465a}
+body[data-theme="dark"] .gcal-view-switch button.active{background:#39335e;color:#ddd6ff}
+body[data-theme="dark"] .gcal-month-weekdays{border-color:#354258}
+body[data-theme="dark"] .gcal-month-weekdays span{color:#aeb9ca}
+body[data-theme="dark"] .gcal-month-cell{background:#1c2637;border-color:#354258}
+body[data-theme="dark"] .gcal-month-cell.outside{background:#172131}
+body[data-theme="dark"] .gcal-month-cell.outside .gcal-date-button{color:#748197}
+body[data-theme="dark"] .gcal-month-cell.selected{background:#292744}
+body[data-theme="dark"] .gcal-date-button,body[data-theme="dark"] .gcal-time-day{color:#e6eaf2}
+body[data-theme="dark"] .gcal-date-button small,body[data-theme="dark"] .gcal-time-day small{color:#aab5c7}
+body[data-theme="dark"] .gcal-event-detail small,body[data-theme="dark"] .gcal-event-detail p,
+body[data-theme="dark"] .gcal-empty{color:#aab5c7}
+body[data-theme="dark"] .gcal-event-detail>button{color:#bdc6d5}
+body[data-theme="dark"] .gcal-add-small,body[data-theme="dark"] .gcal-today{background:#202c3f;border-color:#3a465a;color:#e6eaf2}
+body[data-theme="dark"] .gcal-time-head{background:#1c2637;border-color:#354258}
+body[data-theme="dark"] .gcal-time-column,body[data-theme="dark"] .gcal-time-day{border-color:#354258}
+body[data-theme="dark"] .gcal-hour-slot{border-color:#354258}
+body[data-theme="dark"] .gcal-hour-slot:hover{background:#302b50}
+body[data-theme="dark"] .gcal-cell-add{background:#39335e;color:#e2dcff}
+body[data-theme="dark"] .gcal-subject-chip{border-color:#3a465a;color:#dce3ef}
+body[data-theme="dark"] .gcal-subject-chip.muted{background:#202a3b}
+body[data-theme="dark"] .gcal-event.study{background:#263d62;color:#d7e5ff}
+body[data-theme="dark"] .gcal-event.exam{background:#573338;color:#ffd9d6}
+body[data-theme="dark"] .gcal-event.personal{background:#21483e;color:#d0f5e7}
+body[data-theme="dark"] .gcal-event.subject-0{background:#263d62;color:#d7e5ff}
+body[data-theme="dark"] .gcal-event.subject-1{background:#403052;color:#eadbff}
+body[data-theme="dark"] .gcal-event.subject-2{background:#21483e;color:#d0f5e7}
+body[data-theme="dark"] .gcal-event.subject-3{background:#51402b;color:#ffe5bd}
+body[data-theme="dark"] .gcal-event.subject-4{background:#512f40;color:#ffd9e8}
+body[data-theme="dark"] .gcal-event.subject-5{background:#25434a;color:#d2f1f5}
+body[data-theme="dark"] .gcal-event.subject-6{background:#4b3d2b;color:#f5e3c2}
+body[data-theme="dark"] .gcal-event.subject-7{background:#393354;color:#e4ddff}
+body[data-theme="dark"] .log-time{background:#302b50;color:#d8d0ff}
+body[data-theme="dark"] .refresh-leaf{background:#302b50;color:#c0b5ff}
+body[data-theme="dark"] .timer-state{background:#302b50;color:#d0c8ff}
+body[data-theme="dark"] .timer-ring:before{background:#1c2637}
+body[data-theme="dark"] .timer-ring{background:conic-gradient(#9a8cff var(--timer-progress,0%),#354258 0)}
+body[data-theme="dark"] .simple-stats,body[data-theme="dark"] .muted,
+body[data-theme="dark"] .settings-card>p,body[data-theme="dark"] .settings-card>small{color:#a7b2c4}
+body[data-theme="dark"] .simple-stats b{color:#e6eaf2}
