@@ -111,7 +111,7 @@ window.addEventListener("examos:focus-session",event=>{
  if(p.status==="running"||p.status==="paused"){
   app.state.timer={sessionId:p.sessionId,status:p.status,startedAt:p.startedAt||null,elapsedMs:Number(p.elapsedMs)||0,targetSeconds:p.targetSeconds,subject:p.subject||"",topic:p.topic||"",deviceId:p.deviceId,deviceName:p.deviceName||"Another device",updatedAt:Number(p.updatedAt)||Date.now(),notified:false};
   document.body.classList.add("focus-active");document.body.classList.remove("focus-dim");
-  if(p.status==="running"){if(tick)clearInterval(tick);tick=setInterval(timerUI,1000)}else if(tick){clearInterval(tick);tick=null}
+  if(p.status==="running"){if(tick)clearInterval(tick);tick=setInterval(timerUI,200)}else if(tick){clearInterval(tick);tick=null}
   app.save();timerUI();
  }else if(p.status==="finished"||p.status==="discarded"){
   const matching=!current||current.sessionId===p.sessionId;
@@ -119,8 +119,8 @@ window.addEventListener("examos:focus-session",event=>{
   if(matching){app.state.timer=null;document.body.classList.remove("focus-active","focus-dim");if(tick){clearInterval(tick);tick=null}$("focusSubject").disabled=false;$("focusTopic").disabled=false;$("focusLength").disabled=false;app.save();timerUI();renderLogs();if(p.status==="finished"&&current?.sessionId===p.sessionId)showFocusSaved(p.minutes||p.session?.minutes||1,p.subject||p.session?.subject,true)}
  }
 });
-window.ExamOSFocus={refresh(){renderCalendar();renderLogs();refreshSubjects();timerUI();if(app.state.timer?.status==="running"&&!tick)tick=setInterval(timerUI,1000);else if(app.state.timer?.status!=="running"&&tick){clearInterval(tick);tick=null}},startTopic(subject,topic){if(app.state.timer){alert("Finish or reset your current timer before starting another topic.");return}$("focusSubject").value=subject;$("focusTopic").value=topic;$("timerStart").click()}};
-if(app.state.timer){document.body.classList.add("focus-active");wakeFocus();if(app.state.timer.status==="running")tick=setInterval(timerUI,1000);timerUI()}
+window.ExamOSFocus={refresh(){renderCalendar();renderLogs();refreshSubjects();timerUI();if(app.state.timer?.status==="running"&&!tick)tick=setInterval(timerUI,200);else if(app.state.timer?.status!=="running"&&tick){clearInterval(tick);tick=null}},startTopic(subject,topic){if(app.state.timer){alert("Finish or reset your current timer before starting another topic.");return}$("focusSubject").value=subject;$("focusTopic").value=topic;$("timerStart").click()}};
+if(app.state.timer){document.body.classList.add("focus-active");wakeFocus();if(app.state.timer.status==="running")tick=setInterval(timerUI,200);timerUI()}
 const thoughts=[
  {quote:"Is it not a pleasure, having learned something, to try it out at due intervals?",person:"Confucius (Kong Qiu)",origin:"Chinese · Philosopher and teacher",source:"The Analects, 1.1 · D. C. Lau translation (1979)",url:"https://www.analects.net/xuci/zhi/",context:"Learning becomes valuable when you return to it and put it into practice. A reminder to review, not just read."},
  {quote:"If there is no struggle, there is no progress.",person:"Frederick Douglass",origin:"American · Abolitionist, writer and orator",source:"West India Emancipation speech, Canandaigua, 4 August 1857",url:"https://www.nps.gov/frdo/learn/historyculture/thoughts-for-all-time.htm",context:"Difficult work and meaningful change require effort. A hard chapter is not proof that you cannot learn it."},
