@@ -554,3 +554,6 @@ body[data-theme="dark"] .secondary-btn{background:#2a3730;border-color:#405047;c
 .status-dot[data-state="ok"]{background:#36ad78;box-shadow:0 0 0 4px #36ad7820}
 .status-dot[data-state="busy"]{background:#eab65a;box-shadow:0 0 0 4px #eab65a20}
 .status-dot[data-state="error"]{background:#df6262;box-shadow:0 0 0 4px #df626220}
+
+.sync-auth-actions{display:flex;gap:9px;flex-wrap:wrap}
+.sync-auth-box input[type="password"]{letter-spacing:.04em}
