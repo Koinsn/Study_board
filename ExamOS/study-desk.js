@@ -53,7 +53,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
 function savePersonalNote(event){
- if(event){event.preventDefault();event.stopPropagation();}
+ if(event){event.preventDefault();event.stopImmediatePropagation();}
  const form=topicEl('noteForm');
  if(!form||!form.reportValidity())return;
  const title=topicEl('noteTitle').value.trim();
@@ -73,7 +73,8 @@ function savePersonalNote(event){
   personalNotes=verified;
   editingPersonalNoteId=null;
   renderPersonalNotes();
-  topicEl('noteModal').close();
+  const dialog=topicEl('noteModal');
+  if(dialog?.open)dialog.close();
   form.reset();
  }catch(error){
   console.error('ExamOS note save failed:',error);
