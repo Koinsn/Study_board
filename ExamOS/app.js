@@ -72,3 +72,29 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
 window.ExamOS={get state(){return state},save,render,go,subjectOptions};
+
+
+/* Global, delegated dialog dismissal: works for dynamically opened note/topic dialogs too. */
+document.addEventListener('click',event=>{
+ const closeButton=event.target.closest('button[data-close]');
+ if(closeButton){
+  const dialog=document.getElementById(closeButton.dataset.close);
+  if(dialog instanceof HTMLDialogElement && dialog.open){
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   dialog.close();
+  }
+  return;
+ }
+ const dialog=event.target;
+ if(dialog instanceof HTMLDialogElement && dialog.open && dialog.classList.contains('modal')){
+  const rect=dialog.getBoundingClientRect();
+  const outside=event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom;
+  if(outside) dialog.close();
+ }
+},true);
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const openDialog=document.querySelector('dialog[open]');
+ if(openDialog){event.preventDefault();openDialog.close();}
+},true);
