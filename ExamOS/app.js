@@ -56,7 +56,7 @@ document.addEventListener('click',e=>{
  const filter=e.target.closest('[data-filter]');if(filter){taskFilter=filter.dataset.filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===filter));renderTasks();return}
  const remove=e.target.closest('[data-remove-block]');if(remove){state.blocks=state.blocks.filter(b=>b.id!==remove.dataset.removeBlock);save();return}
 });
-el('quickTaskForm').addEventListener('submit',e=>{e.preventDefault();const input=el('quickTaskInput');if(input.value.trim()){addTask(input.value);input.value=''}});
+el('quickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=el('quickTaskInput');if(input.value.trim()){addTask(input.value);input.value=''}});
 el('taskForm').addEventListener('submit',e=>{e.preventDefault();if(el('taskInput').value.trim()){addTask(el('taskInput').value,el('taskSubject').value);el('taskInput').value='';el('taskSubject').value=''}});
 el('scheduleForm').addEventListener('submit',e=>{if(e.submitter?.classList.contains('close-btn'))return;e.preventDefault();state.blocks.push({id:crypto.randomUUID(),subject:el('blockSubject').value,day:Number(el('blockDay').value),time:el('blockTime').value,duration:Number(el('blockDuration').value)});el('scheduleModal').close();save()});
 el('logSessionBtn').addEventListener('click',()=>openModal('sessionModal'));
