@@ -64,6 +64,11 @@ async function pullAndPushFirstSync(){
  finally{syncing=false}
 }
 
+async function getFocusSession(){
+ if(!user||!client||!navigator.onLine)return null;
+ const {data,error}=await client.from('examos_sync_records').select('payload').eq('user_id',user.id).eq('record_key',FOCUS_KEY).maybeSingle();
+ if(error)throw error;return data?.payload||null;
+}
 async function publishFocusSession(payload){
  if(!user||!client||!navigator.onLine)return false;
  const {error}=await client.from('examos_sync_records').upsert({user_id:user.id,record_key:FOCUS_KEY,payload,updated_at:new Date().toISOString()},{onConflict:'user_id,record_key'});
@@ -87,7 +92,7 @@ function watchFocusSession(){
   }).subscribe();
  fetchFocusSession();
 }
-window.ExamOSCloud={publishFocusSession,isConnected:()=>!!user};
+window.ExamOSCloud={publishFocusSession,getFocusSession,isConnected:()=>!!user};
 
 function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key)}
 function showAuth(){
