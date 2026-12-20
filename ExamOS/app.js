@@ -59,7 +59,7 @@ document.addEventListener('click',e=>{
 el('quickTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const input=el('quickTaskInput');if(input.value.trim()){addTask(input.value);input.value=''}});
 el('taskForm').addEventListener('submit',e=>{e.preventDefault();if(el('taskInput').value.trim()){addTask(el('taskInput').value,el('taskSubject').value);el('taskInput').value='';el('taskSubject').value=''}});
 el('scheduleForm').addEventListener('submit',e=>{if(e.submitter?.classList.contains('close-btn'))return;e.preventDefault();state.blocks.push({id:crypto.randomUUID(),subject:el('blockSubject').value,day:Number(el('blockDay').value),time:el('blockTime').value,duration:Number(el('blockDuration').value)});el('scheduleModal').close();save()});
-el('logSessionBtn').addEventListener('click',()=>openModal('sessionModal'));
+el('logSessionBtn')?.addEventListener('click',()=>openModal('sessionModal'));
 el('sessionForm').addEventListener('submit',e=>{if(e.submitter?.classList.contains('close-btn'))return;e.preventDefault();state.sessions.push({id:crypto.randomUUID(),date:dateKey(),subject:el('sessionSubject').value,minutes:Number(el('sessionMinutes').value),note:el('sessionNote').value.trim()});el('sessionModal').close();el('sessionNote').value='';save()});
 document.addEventListener('change',e=>{const sel=e.target.closest('[data-status]');if(sel){const s=state.subjects.find(x=>x.name===sel.dataset.status);if(s){s.status=sel.value;save()}}});
 el('menuBtn').addEventListener('click',()=>el('sidebar').classList.toggle('open'));
