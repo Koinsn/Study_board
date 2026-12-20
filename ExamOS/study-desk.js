@@ -6,7 +6,7 @@ let editingPersonalNoteId=null;
 const topicSeed=[];
 let topics=readTopics();
 let editingNoteId=null;
-window.ExamOSDesk={get topics(){return topics},get personalNotes(){return personalNotes},get editingPersonalNoteId(){return editingPersonalNoteId},replacePersonalNotes(list){personalNotes=Array.isArray(list)?list:[];renderPersonalNotes()},openPersonalNote};
+window.ExamOSDesk={get topics(){return topics},get personalNotes(){return personalNotes},get editingPersonalNoteId(){return editingPersonalNoteId},replacePersonalNotes(list){personalNotes=Array.isArray(list)?list:[];renderPersonalNotes()},openPersonalNote,saveNote:savePersonalNote};
 function readPersonalNotes(){try{const v=JSON.parse(localStorage.getItem(NOTES_KEY));return Array.isArray(v)?v:[]}catch{return []}}
 function savePersonalNotes(){localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));renderPersonalNotes()}
 function renderPersonalNotes(){
@@ -82,7 +82,7 @@ function savePersonalNote(event){
  }
 }
 topicEl('noteForm')?.addEventListener('submit',savePersonalNote);
-topicEl('saveNoteBtn')?.addEventListener('click',event=>{event.preventDefault();savePersonalNote(event);});
+
 topicEl('noteModal')?.querySelectorAll('[data-close="noteModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('noteModal').close()));
 topicEl('noteModal')?.addEventListener('click',e=>{if(e.target===topicEl('noteModal'))topicEl('noteModal').close()});
 topicEl('topicModal')?.querySelectorAll('[data-close="topicModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('topicModal').close()));
