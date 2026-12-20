@@ -8,7 +8,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let data=load(),reviewId=null,quizIndex=0,quizAnswers=[],quizFinished=false;
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&Array.isArray(v.cards)&&Array.isArray(v.questions)&&Array.isArray(v.scores)?v:{...blank}}catch{return {...blank}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){alert('Beta Lab could not save in this browser: '+e.message);return false}}
-function localKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}\nfunction today(){return localKey(new Date())}
+function localKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function today(){return localKey(new Date())}
 function due(c){return !c.due||c.due<=today()}
 function days(n){const d=new Date();d.setDate(d.getDate()+n);return localKey(d)}
 function renderCards(){
