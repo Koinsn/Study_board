@@ -24,6 +24,7 @@
         <button class="nav-item" data-view="subjects"><span>▤</span> Subjects & notes</button>
         <button class="nav-item" data-view="logs"><span>◷</span> Study log</button>
         <button class="nav-item" data-view="refresh"><span>✦</span> Refresh</button>
+        <button class="nav-item" data-view="beta"><span>⌁</span> Beta Lab <small class="nav-beta-tag">BETA</small></button>
         <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
       </nav>
       <div class="sidebar-bottom">
@@ -78,6 +79,17 @@
           <article class="panel refresh-idea"><span>💧</span><h3>Hydrate</h3><p>Drink some water and take a few slow breaths before returning to your work.</p></article>
         </div>
         <button class="primary-btn" id="returnToFocus">← Back to my study</button>
+      </section>
+
+      <section class="view" id="view-beta">
+        <div class="page-heading"><div><div class="eyebrow">EXPERIMENTAL WORKSPACE</div><h1>Beta Lab</h1><p class="muted">Try new ideas here before they become part of the main ExamOS experience. Experimental features stay separate from your regular study workflow.</p></div><span class="beta-status-pill">TESTING ZONE</span></div>
+        <section class="beta-intro panel"><div><span class="beta-spark">✦</span><h2>Build, test, improve.</h2><p>New tools will be introduced here first. Your main calendar, notes, subjects and study records remain unchanged while we experiment.</p></div></section>
+        <div class="beta-feature-grid">
+          <article class="panel beta-feature-card beta-feature-priority"><div class="beta-feature-top"><span class="beta-feature-icon">📄</span><span class="beta-feature-status">NEXT TO BUILD</span></div><h2>Past Paper Practice</h2><p>Attempt previous university questions by subject, chapter and year. Record marks, time taken and mistakes to identify weak areas.</p><ul><li>Question bank by subject and year</li><li>Timed practice and self-marking</li><li>Track repeated mistakes</li></ul><small>Recommended first experiment</small></article>
+          <article class="panel beta-feature-card"><div class="beta-feature-top"><span class="beta-feature-icon">🧠</span><span class="beta-feature-status">PLANNED</span></div><h2>Smart Revision Queue</h2><p>Bring topics back for revision based on when you studied them and how confident you felt.</p><ul><li>Daily due-revision list</li><li>Confidence-based intervals</li><li>Quick recall checks</li></ul></article>
+          <article class="panel beta-feature-card"><div class="beta-feature-top"><span class="beta-feature-icon">📊</span><span class="beta-feature-status">PLANNED</span></div><h2>Exam Readiness</h2><p>See preparation progress without confusing study time with actual understanding.</p><ul><li>Coverage by subject</li><li>Past-paper performance</li><li>Weak-topic overview</li></ul></article>
+        </div>
+        <section class="panel beta-feedback"><div><div class="eyebrow">EXPERIMENT RULE</div><h2>Keep the core stable</h2><p>Features in this area are prototypes until tested. We will move only reliable features into the main workspace.</p></div></section>
       </section>
 
       <section class="view" id="view-logs">
