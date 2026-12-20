@@ -4,7 +4,7 @@ const SUBJECTS = [
   ['Applied Mechanics II',2],['Structural Analysis II',3],['Physics',4],['Thermal Science',2],
   ['Steel and Timber Design',3],['RCC Design',3],['Soil Mechanics',4],['Strength of Materials',3]
 ];
-const seed = {subjects:SUBJECTS.map(([name,credits])=>({name,credits,status:'Not started'})),blocks:[],tasks:[],sessions:[]};
+const seed = {subjects:SUBJECTS.map(([name,credits])=>({name,credits,status:'Not started'})),blocks:[],tasks:[],sessions:[],events:[],timer:null,settings:{theme:'light',focusLength:3000}};
 let state = load();
 let taskFilter = 'all';
 let installPrompt = null;
@@ -17,7 +17,7 @@ function startOfWeek(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDat
 function thisWeekMinutes(){const start=startOfWeek();return state.sessions.filter(s=>{const d=new Date(s.date+'T12:00:00');return d>=start}).reduce((n,s)=>n+Number(s.minutes||0),0)}
 function timeLabel(t){if(!t)return '';const [h,m]=t.split(':').map(Number);const suffix=h>=12?'PM':'AM';return (h%12||12)+':'+String(m).padStart(2,'0')+' '+suffix}
 function subjectOptions(selected=''){return state.subjects.map(s=>'<option '+(s.name===selected?'selected':'')+' value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join('')}
-function go(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));el('pageName').textContent={home:'Overview',timetable:'Timetable',subjects:'Subjects',topics:'Reading list',tasks:'Tasks'}[view]||'Overview';el('sidebar').classList.remove('open');}
+function go(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));el('pageName').textContent={home:'Overview',calendar:'Calendar',logs:'Study log',settings:'Settings',timetable:'Calendar',subjects:'Subjects',topics:'Reading list',tasks:'Tasks'}[view]||'Overview';el('sidebar').classList.remove('open');}
 function openModal(id){const d=el(id);if(d?.showModal)d.showModal()}
 function render(){
   const now=new Date();el('todayDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
@@ -68,3 +68,4 @@ el('importFile').addEventListener('change',async e=>{const file=e.target.files?.
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
+window.ExamOS={get state(){return state},save,render,go,subjectOptions};
