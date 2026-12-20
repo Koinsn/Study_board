@@ -110,7 +110,7 @@ async function pullAndPushFirstSync(){
    else if(local!==null){writes.push({user_id:user.id,record_key:key,payload:local,updated_at:new Date().toISOString()});}
   }
   if(writes.length){const result=await client.from('examos_sync_records').upsert(writes,{onConflict:'user_id,record_key'});if(result.error)throw result.error;for(const row of writes)clearDirty(row.record_key)}
-  applyInMemory();status('Synced. Use Sync now whenever you want to fetch updates from your other device.','ok');
+  applyInMemory();status('Cloud records checked. Live sync is active on connected devices.','ok');
  }catch(e){console.error('ExamOS initial cloud sync failed',e);status('Cloud unavailable. Your study data remains saved on this device and will retry.','error')}
  finally{syncing=false}
 }
@@ -135,14 +135,37 @@ async function fetchFocusSession(){
  if(error){console.error('ExamOS focus session fetch failed',error);return}
  if(data?.payload)emitFocusSession(data.payload);
 }
-function watchFocusSession(){
+function applyRealtimeRecord(row){
+ if(!row||!row.record_key)return;
+ const key=row.record_key;
+ if(key===FOCUS_KEY){if(row.payload)emitFocusSession(row.payload);return}
+ if(!KEYS.includes(key)||!row.payload)return;
+ // Never replace a device's unsent edits with an incoming snapshot.
+ if(isDirty(key)){schedulePendingPush(250);return}
+ const incoming=row.payload;
+ if(key==='examos-study-v1'){
+  const merged=mergeStudySnapshots(localPayload(key),incoming);
+  setLocal(key,merged);
+  if(JSON.stringify(merged)!==JSON.stringify(incoming)){markDirty(key);schedulePendingPush(250)}
+ }else if(key==='examos-notes-v1'){
+  const merged=mergeNoteSnapshots(localPayload(key),incoming);
+  setLocal(key,merged);
+  if(JSON.stringify(merged)!==JSON.stringify(incoming)){markDirty(key);schedulePendingPush(250)}
+ }else setLocal(key,incoming);
+ applyInMemory();
+ status('Live update received from your other device.','ok');
+}
+function watchRealtime(){
  if(!user||!client)return;
  if(focusChannel){client.removeChannel(focusChannel);focusChannel=null}
- focusChannel=client.channel('examos-focus-session-'+user.id)
+ focusChannel=client.channel('examos-account-live-'+user.id)
   .on('postgres_changes',{event:'*',schema:'public',table:'examos_sync_records',filter:'user_id=eq.'+user.id},change=>{
-   const row=change.new||change.old;
-   if(row?.record_key===FOCUS_KEY&&row.payload)emitFocusSession(row.payload);
-  }).subscribe();
+   if(change.eventType==='DELETE')return;
+   applyRealtimeRecord(change.new);
+  }).subscribe((state,error)=>{
+   if(state==='SUBSCRIBED')status('Live sync connected. Changes appear on your other signed-in devices.','ok');
+   else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){console.error('ExamOS realtime channel error',error);status('Live sync connection interrupted. Local saves continue; reconnecting…','error')}
+  });
  fetchFocusSession();flushPendingFocus();
 }
 window.ExamOSCloud={publishFocusSession,getFocusSession,isConnected:()=>!!user};
@@ -162,8 +185,8 @@ async function authenticate(mode){
  const create=$('syncCreateBtn'),login=$('syncLoginBtn');if(create)create.disabled=true;if(login)login.disabled=true;
  status(mode==='create'?'Creating your private ExamOS account…':'Signing in to ExamOS…','busy');
  try{
-  if(mode==='create'){const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});if(error)throw error;if(!data.session)throw new Error('Supabase still requires email confirmation. Check Authentication settings.');user=data.user;showAuth();await pullAndPushFirstSync();watchFocusSession()}
-  else{const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});if(error)throw error;user=data.user;showAuth();await pullAndPushFirstSync();watchFocusSession()}
+  if(mode==='create'){const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});if(error)throw error;if(!data.session)throw new Error('Supabase still requires email confirmation. Check Authentication settings.');user=data.user;showAuth();await pullAndPushFirstSync();watchRealtime()}
+  else{const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});if(error)throw error;user=data.user;showAuth();await pullAndPushFirstSync();watchRealtime()}
  }catch(e){console.error('ExamOS account authentication failed',e);status(e.message||'Could not authenticate. Check username and password.','error')}
  finally{authBusy=false;if($('syncCreateBtn'))$('syncCreateBtn').disabled=false;if($('syncLoginBtn'))$('syncLoginBtn').disabled=false}
 }
@@ -173,10 +196,10 @@ async function start(){
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  const {data:{session},error}=await client.auth.getSession();if(error)console.error(error);
  user=session?.user||null;showAuth();
- if(user){await pullAndPushFirstSync();watchFocusSession()}else status('Create a username and password, then use them on your other device.');
+ if(user){await pullAndPushFirstSync();watchRealtime()}else status('Create a username and password, then use them on your other device.');
  client.auth.onAuthStateChange((event,session)=>{
   const next=session?.user||null;
-  if(next&&(!user||next.id!==user.id)){user=next;showAuth();queueMicrotask(async()=>{await pullAndPushFirstSync();watchFocusSession()})}
+  if(next&&(!user||next.id!==user.id)){user=next;showAuth();queueMicrotask(async()=>{await pullAndPushFirstSync();watchRealtime()})}
   else if(!next&&user){user=null;if(focusChannel){client.removeChannel(focusChannel);focusChannel=null}showAuth();status('Signed out. Your local data remains on this device.')}
  });
 }
