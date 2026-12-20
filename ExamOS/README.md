@@ -1,38 +1,43 @@
 # ExamOS PWA
 
-A compact, mobile-friendly study planner for Pokhara University BE Civil backlog preparation.
+A focused, topic-first study workspace for Pokhara University BE Civil backlog preparation.
 
 ## Run locally
 
 This is a dependency-free static PWA.
 
-1. Open a terminal in the repository.
-2. Start any static server from the `ExamOS` folder, for example:
+1. Pull the latest repository changes: `git pull origin main`.
+2. Open the `ExamOS` folder.
+3. For a quick preview, double-click `index.html` or run `start index.html` from Command Prompt.
+4. For PWA/offline installation, serve this folder from localhost (Python, Node, or another static HTTP server).
 
-   ```bash
-   python -m http.server 5173
-   ```
+## Study workflow
 
-3. Visit `http://localhost:5173`.
+1. Add topics from the confirmed old-curriculum syllabus under **Reading list**.
+2. ExamOS chooses the next unfinished or revision topic.
+3. Start the study session and record the time.
+4. Mark understanding as understood, mostly understood, or needs revision.
+5. The topic status and study history update automatically.
 
-A static server is required for service-worker installation. Opening the HTML file directly will still render the page, but offline/PWA features will not activate.
+The system does not invent chapter names. Add topics from the exact syllabus you are using so the reading map remains trustworthy.
 
 ## Included
 
 - Compact overview and weekly timetable
 - Eight immediate-priority subjects totaling 24 credits
 - Two deferred subjects kept outside the immediate plan
-- Short task entry and completion tracking
-- Study-session logging and weekly study-time total
-- Subject preparation status
+- Topic/chapter reading list with unread, in-progress, studied, and revision states
+- Next-topic focus card
+- Study session logging with duration and understanding check
+- Tasks and subject preparation status
 - JSON backup export and import
 - Installable PWA shell and offline cache
 
 ## Data and sync
 
-Current version stores data in browser local storage on the device. It does not yet synchronize between devices. Use Export backup / Import backup to move data manually.
+Current version stores data in browser local storage on the device. It does not synchronize between devices. Use Export backup / Import backup to move data manually.
 
-Do not enter sensitive personal information. A cloud sync service, authentication, database policies, and conflict handling must be configured before shared phone/PC sync is enabled.
+Before shared phone/PC sync is enabled, configure a cloud database, authentication, access policies, and conflict handling.
 
 ## Academic data policy
 
