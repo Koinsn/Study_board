@@ -84,6 +84,7 @@ function savePersonalNote(event){
   alert('Note could not be saved. Browser storage may be blocked or full. '+error.message);
  }
 }
+topicEl('newNoteBtn')?.addEventListener('click',()=>openPersonalNote());
 topicEl('saveNoteBtn')?.addEventListener('click',savePersonalNote);
 
 topicEl('noteModal')?.querySelectorAll('[data-close="noteModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('noteModal').close()));
