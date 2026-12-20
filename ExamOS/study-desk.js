@@ -23,6 +23,7 @@ function renderDesk(){
 }
 function openStudyTopic(id){
  const t=topics.find(x=>x.id===id);if(!t)return;t.status='reading';saveTopics();
+ if(window.ExamOSFocus?.startTopic){window.ExamOSFocus.startTopic(t.subject,t.title);return;}
  const subject=topicEl('studySubject');const title=topicEl('studyTopic');const note=topicEl('studyNote');if(subject)subject.value=t.subject;if(title)title.value=t.title;if(note)note.value='';
  topicEl('studyModal')?.showModal();
 }
