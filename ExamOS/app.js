@@ -23,7 +23,7 @@ function render(){
   const now=new Date();el('todayDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   const h=now.getHours();el('greeting').textContent=(h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.');
   el('activeCount').textContent=state.subjects.length;
-  const done=state.tasks.filter(t=>t.done).length;el('doneCount').textContent=done;el('taskCountLabel').textContent='of '+state.tasks.length+' tasks';
+  const done=state.tasks.filter(t=>t.done).length;if(el('doneCount'))el('doneCount').textContent=done;if(el('taskCountLabel'))el('taskCountLabel').textContent='of '+state.tasks.length+' tasks';
   const mins=thisWeekMinutes();el('weekHours').textContent=mins>=60?(mins/60).toFixed(mins%60?1:0)+'h':mins+'m';
   renderToday();renderTasks();renderSubjects();renderWeek();
 }
@@ -34,12 +34,12 @@ function renderToday(){
 function taskMarkup(t){return '<label class="task-row '+(t.done?'done':'')+'"><input type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+'><span>'+esc(t.title)+'</span>'+(t.subject?'<small class="task-subject">'+esc(t.subject)+'</small>':'')+'</label>'}
 function renderTasks(){
  const open=state.tasks.filter(t=>!t.done).slice(0,5);
- el('homeTasks').innerHTML=open.length?open.map(taskMarkup).join(''):'<div class="empty-state">No pending tasks. Add one small next step.</div>';
+ if(el('homeTasks'))el('homeTasks').innerHTML=open.length?open.map(taskMarkup).join(''):'<div class="empty-state">No pending tasks. Add one small next step.</div>';
  const filtered=state.tasks.filter(t=>taskFilter==='all'||(taskFilter==='done'?t.done:!t.done));
  el('fullTaskList').innerHTML=filtered.length?filtered.map(taskMarkup).join(''):'<div class="empty-state">No tasks in this view.</div>';
 }
 function renderSubjects(){
- el('subjectSnapshot').innerHTML=state.subjects.slice(0,8).map(s=>'<div class="subject-mini"><span class="credits">'+s.credits+' cr</span><b>'+esc(s.name)+'</b><small>'+esc(s.status)+'</small></div>').join('');
+ if(el('subjectSnapshot'))el('subjectSnapshot').innerHTML=state.subjects.slice(0,8).map(s=>'<div class="subject-mini"><span class="credits">'+s.credits+' cr</span><b>'+esc(s.name)+'</b><small>'+esc(s.status)+'</small></div>').join('');
  el('subjectList').innerHTML=state.subjects.map((s,i)=>'<article class="subject-card"><span class="subject-number">'+String(i+1).padStart(2,'0')+'</span><div class="subject-info"><b>'+esc(s.name)+'</b><small>'+s.credits+' credits</small></div><select aria-label="Preparation status for '+esc(s.name)+'" data-status="'+esc(s.name)+'"><option '+(s.status==='Not started'?'selected':'')+'>Not started</option><option '+(s.status==='Studying'?'selected':'')+'>Studying</option><option '+(s.status==='Revision'?'selected':'')+'>Revision</option><option '+(s.status==='Exam ready'?'selected':'')+'>Exam ready</option></select></article>').join('');
  const opts=subjectOptions();el('taskSubject').innerHTML='<option value="">No subject</option>'+opts;el('blockSubject').innerHTML=opts;el('sessionSubject').innerHTML=opts;
 }
