@@ -1,47 +1,21 @@
-# ExamOS PWA
+# ExamOS — Personal study workspace
 
-A focused, topic-first study workspace for Pokhara University BE Civil backlog preparation.
+A simple, topic-first study companion for the eight Pokhara University BE Civil backlog subjects in the immediate 24-credit plan.
 
-## Run locally
+## Start here
 
-This is a dependency-free static PWA.
+1. Open **Reading list** and add topics from your confirmed old-curriculum syllabus.
+2. Return to **Overview** and choose **Start studying** under “Up next”.
+3. Study the topic, then choose whether you understood it, mostly understood it, or need to revise it.
+4. ExamOS updates the topic status and study history. Topics needing revision are suggested again.
+5. Use **Subjects** to keep a broad preparation status. Use **Timetable** only if scheduling blocks helps you.
 
-1. Pull the latest repository changes: `git pull origin main`.
-2. Open the `ExamOS` folder.
-3. For a quick preview, double-click `index.html` or run `start index.html` from Command Prompt.
-4. For PWA/offline installation, serve this folder from localhost (Python, Node, or another static HTTP server).
+You do not need to fill every section. The essential routine is: add a topic, study it, record understanding, and revisit revision topics.
 
-## Study workflow
+## Keep your data safe
 
-1. Add topics from the confirmed old-curriculum syllabus under **Reading list**.
-2. ExamOS chooses the next unfinished or revision topic.
-3. Start the study session and record the time.
-4. Mark understanding as understood, mostly understood, or needs revision.
-5. The topic status and study history update automatically.
+Use **Export backup** regularly. To restore, use **Import backup** and select an ExamOS JSON backup. Data is currently stored in this browser on this device; it does not automatically sync between your phone and PC.
 
-The system does not invent chapter names. Add topics from the exact syllabus you are using so the reading map remains trustworthy.
+## Current study scope
 
-## Included
-
-- Compact overview and weekly timetable
-- Eight immediate-priority subjects totaling 24 credits
-- Two deferred subjects kept outside the immediate plan
-- Topic/chapter reading list with unread, in-progress, studied, and revision states
-- Next-topic focus card
-- Study session logging with duration and understanding check
-- Tasks and subject preparation status
-- JSON backup export and import
-- Installable PWA shell and offline cache
-
-## Data and sync
-
-Current version stores data in browser local storage on the device. It does not synchronize between devices. Use Export backup / Import backup to move data manually.
-
-Before shared phone/PC sync is enabled, configure a cloud database, authentication, access policies, and conflict handling.
-
-## Academic data policy
-
-- Exam date is not prefilled because no official timetable is confirmed.
-- Old-curriculum papers must be verified before being marked as confirmed.
-- The active exam plan contains eight subjects and 24 credits.
-- Irrigation Engineering and Sanitary Engineering are deferred.
+The immediate plan contains eight subjects totaling 24 credits. Irrigation Engineering and Sanitary Engineering remain deferred. No exam dates or syllabus chapter names are invented. Only add topics that match your confirmed old-curriculum syllabus.
