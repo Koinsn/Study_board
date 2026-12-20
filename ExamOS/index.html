@@ -54,11 +54,14 @@
 
       <section class="view" id="view-calendar">
         <div class="gcal-shell"><main class="gcal-main">
-          <header class="gcal-toolbar">
-            <div class="gcal-toolbar-left"><button class="gcal-create" id="addCalendarEvent">＋ Create</button><button class="gcal-today" id="calendarToday">Today</button><button class="gcal-arrow" id="calendarPrev" aria-label="Previous period">‹</button><button class="gcal-arrow" id="calendarNext" aria-label="Next period">›</button><h1 id="calendarMonthTitle">Calendar</h1></div>
-            <div class="gcal-toolbar-right"><span class="gcal-bs-month" id="calendarBsMonth"></span><div class="gcal-view-switch" role="group" aria-label="Calendar view"><button class="active" data-calendar-view="month">Month</button><button data-calendar-view="week">Week</button><button data-calendar-view="day">Day</button></div></div>
-          </header>
-          <section class="gcal-selected-top gcal-day-panel"><div class="gcal-selected-head"><div class="eyebrow">SELECTED DATE</div><h2 id="selectedDateTitle">Today</h2><p id="selectedBsDate"></p><button class="gcal-add-small" id="addDayEvent">＋ Add event</button></div><div class="gcal-day-events" id="selectedDayEvents"></div></section>
+          <section class="gcal-selected-top gcal-day-panel">
+            <header class="gcal-toolbar">
+              <div class="gcal-toolbar-left"><button class="gcal-create" id="addCalendarEvent">＋ Create</button><button class="gcal-today" id="calendarToday">Today</button><button class="gcal-arrow" id="calendarPrev" aria-label="Previous period">‹</button><button class="gcal-arrow" id="calendarNext" aria-label="Next period">›</button><h1 id="calendarMonthTitle">Calendar</h1></div>
+              <div class="gcal-toolbar-right"><span class="gcal-bs-month" id="calendarBsMonth"></span><div class="gcal-view-switch" role="group" aria-label="Calendar view"><button class="active" data-calendar-view="month">Month</button><button data-calendar-view="week">Week</button><button data-calendar-view="day">Day</button></div></div>
+            </header>
+            <div class="gcal-selected-head"><div class="eyebrow">SELECTED DATE</div><h2 id="selectedDateTitle">Today</h2><p id="selectedBsDate"></p><button class="gcal-add-small" id="addDayEvent">＋ Add event</button></div>
+            <div class="gcal-day-events" id="selectedDayEvents"></div>
+          </section>
           <section class="gcal-calendar-card"><div class="gcal-month-weekdays" id="calendarWeekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="gcal-month-grid" id="calendarGrid"></div><div class="gcal-time-view" id="calendarTimeView" hidden></div></section>
           
         </main></div>
