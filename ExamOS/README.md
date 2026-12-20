@@ -1,21 +1,34 @@
-# ExamOS — Personal study workspace
+# ExamOS — Personal study companion
 
-A simple, topic-first study companion for the eight Pokhara University BE Civil backlog subjects in the immediate 24-credit plan.
+ExamOS is designed around four everyday areas: Overview, Calendar, Study log, and Settings.
 
-## Start here
+## Overview and focus timer
+- Select a subject and topic, choose a focus target, and start.
+- Pause and resume when needed.
+- The timer stores its start/pause timestamps, so it can recover after the phone locks or the page reloads.
+- Press **Finish & save** to record actual focused time. The target is a reminder, not the time automatically credited.
+- When the target is reached, the timer notifies you and keeps counting until you finish, so actual time is not under-recorded.
 
-1. Open **Reading list** and add topics from your confirmed old-curriculum syllabus.
-2. Return to **Overview** and choose **Start studying** under “Up next”.
-3. Study the topic, then choose whether you understood it, mostly understood it, or need to revise it.
-4. ExamOS updates the topic status and study history. Topics needing revision are suggested again.
-5. Use **Subjects** to keep a broad preparation status. Use **Timetable** only if scheduling blocks helps you.
+## Calendar
+- English (AD) is the primary date; Nepali Bikram Sambat (BS) appears below it.
+- Add personal events, exam reminders, and study plans to any date.
+- Calendar events are stored locally.
 
-You do not need to fill every section. The essential routine is: add a topic, study it, record understanding, and revisit revision topics.
+The BS/AD conversion uses the open-source `nepdate-core` package from its browser ESM build. Internet access is needed for the first load of the conversion module; the rest of the app remains local-first.
 
-## Keep your data safe
+## Study log
+- Timer sessions are added automatically.
+- Filter by today, this week, this month, or all time.
+- Manually logged sessions from the older version remain in the history.
 
-Use **Export backup** regularly. To restore, use **Import backup** and select an ExamOS JSON backup. Data is currently stored in this browser on this device; it does not automatically sync between your phone and PC.
+## Settings
+- Export/import JSON backups.
+- Choose light, dark, or system appearance.
+- Set a default focus duration.
+- Phone-to-PC cloud sync is not enabled. It needs a private database and account authentication; the app does not pretend otherwise.
 
-## Current study scope
+## Other study data
+The Subjects and Reading list pages remain available from Settings. The immediate plan stays at eight subjects / 24 credits, with Irrigation Engineering and Sanitary Engineering deferred. Only add chapter names from the confirmed old-curriculum syllabus.
 
-The immediate plan contains eight subjects totaling 24 credits. Irrigation Engineering and Sanitary Engineering remain deferred. No exam dates or syllabus chapter names are invented. Only add topics that match your confirmed old-curriculum syllabus.
+## Run
+Open `index.html` for a quick preview. For reliable module loading, service-worker support, and phone installation, serve the folder over localhost or HTTPS. Data is stored in this browser on this device; export a backup before clearing browser data.
