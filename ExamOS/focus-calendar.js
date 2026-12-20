@@ -94,17 +94,16 @@ $("eventForm").addEventListener("submit",e=>{e.preventDefault();const title=$("e
 $("selectedDayEvents").addEventListener("click",e=>{const plan=e.target.closest("[data-plan-festival]");if(plan){selectedDate=plan.dataset.planFestival;setCursorFromDate(parseISO(selectedDate));openEventModal();$("eventTitle").value="Study plan around "+(festivalFor(selectedDate)?.name||"festival");$("eventType").value="Study plan";$("eventNote").value="Plan a lighter study day around the festival.";renderCalendar();return}const b=e.target.closest("[data-event-delete]");if(b){const item=app.state.events.find(x=>x.id===b.dataset.eventDelete);if(item){item.deletedAt=new Date().toISOString();item.updatedAt=item.deletedAt;app.save();renderCalendar()}}});
 function renderDashboardEvents(){const target=$("dashboardEvents");if(!target)return;const items=dayEvents(localISO(new Date()));target.innerHTML=items.length?items.map(e=>'<article class="event-item"><b>'+escapeHtml(e.title)+'</b><small>'+(e.time||"All day")+' · '+escapeHtml(e.type||"Event")+'</small></article>').join(""):'<div class="empty-state">Nothing planned today.</div>'}
 function renderLogs(){const sessions=app.state.sessions.slice().sort((a,b)=>(b.endedAt||new Date(b.date).getTime())-(a.endedAt||new Date(a.date).getTime()));const today=localISO(new Date()),weekStartDate=new Date();weekStartDate.setHours(0,0,0,0);weekStartDate.setDate(weekStartDate.getDate()-weekStartDate.getDay());const monthStart=localISO(new Date(new Date().getFullYear(),new Date().getMonth(),1));const matches=sessions.filter(s=>{if(logRange==="day")return s.date===today;if(logRange==="week")return new Date(s.date+"T12:00:00")>=weekStartDate;if(logRange==="month")return s.date>=monthStart;return true});const total=matches.reduce((a,s)=>a+Number(s.minutes||0),0);$("logSummary").innerHTML='<div class="log-stat"><small>Sessions</small><b>'+matches.length+'</b></div><div class="log-stat"><small>Study time</small><b>'+Math.floor(total/60)+'h '+total%60+'m</b></div><div class="log-stat"><small>Subjects</small><b>'+new Set(matches.map(s=>s.subject)).size+'</b></div>';$("logRangeTotal").textContent=matches.length+" sessions · "+total+" minutes";$("logList").innerHTML=matches.length?matches.map(s=>'<article class="log-entry"><div class="log-time">'+new Date(s.date+"T12:00:00").toLocaleDateString("en",{month:"short",day:"numeric"})+'</div><div class="log-entry-main"><b>'+escapeHtml(s.subject)+'</b><small>'+escapeHtml(s.note||"Study session")+'</small></div><span class="log-duration">'+s.minutes+' min</span><button type="button" class="log-delete-btn" data-delete-session="'+escapeHtml(s.id)+'" aria-label="Delete this study log">Delete</button></article>').join(""):'<div class="empty-state">No study sessions in this period yet. Start a focus timer on Overview.</div>'}
-$("logList").addEventListener("click",async event=>{
+$("logList").addEventListener("click",event=>{
  const button=event.target.closest("[data-delete-session]");
- if(!button)return;
- const id=button.dataset.deleteSession;
- const session=app.state.sessions.find(item=>String(item.id)===String(id));
+ if(!button||button.disabled)return;
+ const id=String(button.dataset.deleteSession||"");
+ const session=app.state.sessions.find(item=>String(item.id)===id);
  if(!session)return;
- const detail=(session.subject||"Study session")+" · "+(session.date||"Unknown date")+" · "+(session.minutes||0)+" min";
- if(!await window.ExamOSDialog.ask("Delete "+detail+"? This cannot be undone and the deletion will sync to your other devices.",{title:"Delete study log?",eyebrow:"STUDY LOG",confirmText:"Delete permanently",danger:true}))return;
- app.state.sessions=app.state.sessions.filter(item=>String(item.id)!==String(id));
+ button.disabled=true;
+ app.state.sessions=app.state.sessions.filter(item=>String(item.id)!==id);
  app.state.deletedSessionIds=Array.isArray(app.state.deletedSessionIds)?app.state.deletedSessionIds:[];
- if(!app.state.deletedSessionIds.includes(String(id)))app.state.deletedSessionIds.push(String(id));
+ if(!app.state.deletedSessionIds.includes(id))app.state.deletedSessionIds.push(id);
  app.save();renderLogs();
 });
 document.querySelectorAll("[data-log-range]").forEach(b=>b.addEventListener("click",()=>{logRange=b.dataset.logRange;document.querySelectorAll("[data-log-range]").forEach(x=>x.classList.toggle("active",x===b));renderLogs()}));
