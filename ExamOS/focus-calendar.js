@@ -117,7 +117,7 @@ window.addEventListener("examos:focus-session",event=>{
   if(!current||current.sessionId===p.sessionId){app.state.timer=null;document.body.classList.remove("focus-active","focus-dim");if(tick){clearInterval(tick);tick=null}$("focusSubject").disabled=false;$("focusTopic").disabled=false;$("focusLength").disabled=false;app.save();timerUI();renderLogs()}
  }
 });
-window.ExamOSFocus={refresh(){renderCalendar();renderLogs();refreshSubjects()},startTopic(subject,topic){if(app.state.timer){alert("Finish or reset your current timer before starting another topic.");return}$("focusSubject").value=subject;$("focusTopic").value=topic;$("timerStart").click()}};
+window.ExamOSFocus={refresh(){renderCalendar();renderLogs();refreshSubjects();timerUI();if(app.state.timer?.status==="running"&&!tick)tick=setInterval(timerUI,1000);else if(app.state.timer?.status!=="running"&&tick){clearInterval(tick);tick=null}},startTopic(subject,topic){if(app.state.timer){alert("Finish or reset your current timer before starting another topic.");return}$("focusSubject").value=subject;$("focusTopic").value=topic;$("timerStart").click()}};
 if(app.state.timer){document.body.classList.add("focus-active");wakeFocus();if(app.state.timer.status==="running")tick=setInterval(timerUI,1000);timerUI()}
 const thoughts=[
  {quote:"Is it not a pleasure, having learned something, to try it out at due intervals?",person:"Confucius (Kong Qiu)",origin:"Chinese · Philosopher and teacher",source:"The Analects, 1.1 · D. C. Lau translation (1979)",url:"https://www.analects.net/xuci/zhi/",context:"Learning becomes valuable when you return to it and put it into practice. A reminder to review, not just read."},
