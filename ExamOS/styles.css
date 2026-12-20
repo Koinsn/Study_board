@@ -248,3 +248,37 @@ body[data-theme="dark"] .beta-rating button,body[data-theme="dark"] .beta-answer
 .refresh-quick-card .muted{font-size:11px}
 .refresh-quick-card .refresh-timer{grid-column:1/-1}
 @media(max-width:600px){.refresh-quick-card{grid-template-columns:1fr;padding:16px}.refresh-quick-card .refresh-timer{grid-column:auto}}
+
+/* Calendar selected-date card: keep this card pinned while the calendar scrolls underneath. */
+#view-calendar .gcal-toolbar{
+  position:relative;
+  top:auto;
+  z-index:1;
+  box-shadow:none;
+}
+#view-calendar .gcal-selected-top{
+  position:sticky;
+  top:0;
+  z-index:60;
+  margin-top:0;
+  background:var(--panel,#fff);
+  box-shadow:0 6px 18px #18233a16;
+  scroll-margin-top:0;
+}
+#view-calendar .gcal-selected-top .gcal-day-events{
+  overscroll-behavior:contain;
+}
+body[data-theme="dark"] #view-calendar .gcal-selected-top{
+  background:#1c2637;
+  box-shadow:0 6px 18px #0006;
+}
+@media(max-width:760px){
+  #view-calendar .gcal-toolbar{
+    position:relative;
+    top:auto;
+  }
+  #view-calendar .gcal-selected-top{
+    top:0;
+    z-index:60;
+  }
+}
