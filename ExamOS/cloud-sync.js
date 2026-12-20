@@ -71,6 +71,15 @@ function mergeStudySnapshots(local,remote){
   if(session&&session.id!==undefined&&session.id!==null)sessions.set(String(session.id),session);
  }
  merged.sessions=[...sessions.values()].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ // Merge calendar events by stable ID so devices retain each other's events.
+ const events=new Map();
+ for(const event of [...(Array.isArray(remoteState.events)?remoteState.events:[]),...(Array.isArray(localState.events)?localState.events:[])]){
+  if(!event||event.id===undefined||event.id===null)continue;
+  const id=String(event.id),previous=events.get(id);
+  const stamp=x=>String(x.updatedAt||x.deletedAt||x.createdAt||'');
+  if(!previous||stamp(event)>=stamp(previous))events.set(id,event);
+ }
+ merged.events=[...events.values()];
  return merged;
 }
 async function pullAndPushFirstSync(){
