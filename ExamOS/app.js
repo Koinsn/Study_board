@@ -98,3 +98,36 @@ document.addEventListener('keydown',event=>{
  const openDialog=document.querySelector('dialog[open]');
  if(openDialog){event.preventDefault();openDialog.close();}
 },true);
+
+
+/* Capture notebook submits at app level so browser navigation can never take over. */
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!(form instanceof HTMLFormElement)||form.id!=='noteForm')return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const title=document.getElementById('noteTitle')?.value.trim()||'';
+ const subject=document.getElementById('noteSubject')?.value||'';
+ const content=document.getElementById('noteContent')?.value.trim()||'';
+ if(!title||!content){form.reportValidity();return;}
+ try{
+  const key='examos-notes-v1';
+  const stored=JSON.parse(localStorage.getItem(key)||'[]');
+  const notes=Array.isArray(stored)?stored:[];
+  const now=new Date().toISOString().slice(0,10);
+  const editId=window.ExamOSDeskEditingNoteId||null;
+  const existing=editId?notes.find(n=>n.id===editId):null;
+  if(existing)Object.assign(existing,{title,subject,content,updated:now});
+  else notes.push({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'note-'+Date.now(),title,subject,content,created:now,updated:now});
+  localStorage.setItem(key,JSON.stringify(notes));
+  const check=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(check)||!check.some(n=>n.title===title&&n.content===content))throw new Error('Saved note could not be verified.');
+  window.personalNotes=check;
+  const list=document.getElementById('notesList');
+  if(list){
+   list.innerHTML=check.slice().reverse().map(n=>'<article class="personal-note-card"><div class="personal-note-meta"><span>'+(n.subject||'General note')+'</span><small>'+(n.updated||n.created||'')+'</small></div><h3>'+n.title.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</h3><p>'+n.content.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</p></article>').join('');
+  }
+  document.getElementById('noteModal')?.close();
+  form.reset();
+ }catch(error){console.error(error);alert('Could not save your note: '+error.message);}
+},true);
