@@ -65,17 +65,36 @@ function applyRemote(row){
 }
 function showAuth(){
  const box=$('syncAuthBox');if(!box)return;
- box.innerHTML=user?'<div class="sync-account"><span>Signed in as <b>'+escapeHtml(user.email||'your account')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncEmail">Email address</label><input id="syncEmail" type="email" autocomplete="email" placeholder="you@example.com"><button type="button" class="primary-btn" id="syncSignInBtn">Send sign-in link</button><small>We’ll email you a secure link. Use the same email on your phone and PC.</small>';
- $('syncSignInBtn')?.addEventListener('click',signIn);
+ box.innerHTML=user?'<div class="sync-account"><span>Connected as <b>'+escapeHtml(user.user_metadata?.username||user.email?.split('@')[0]||'ExamOS user')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncUsername">Username</label><input id="syncUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"><label class="sync-email-label" for="syncPassword">Password</label><input id="syncPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="syncCreateBtn">Create account</button><button type="button" class="secondary-btn" id="syncLoginBtn">Sign in</button></div><small>No email address is needed. Use the same username and password on your PC and phone. Keep your password private.</small>';
+ $('syncCreateBtn')?.addEventListener('click',()=>authenticate('create'));
+ $('syncLoginBtn')?.addEventListener('click',()=>authenticate('login'));
  $('syncSignOutBtn')?.addEventListener('click',signOut);
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function signIn(){
- const email=$('syncEmail')?.value.trim();if(!email){status('Enter your email address first.','error');return}
- const btn=$('syncSignInBtn');if(btn)btn.disabled=true;status('Sending your secure sign-in link…','busy');
- const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
- if(error){status('Could not send sign-in link: '+error.message,'error');if(btn)btn.disabled=false}
- else{status('Sign-in link sent to '+email+'. You can change the email above and send another link if needed.','ok');if(btn)btn.disabled=false}
+function credentials(){
+ const username=$('syncUsername')?.value.trim().toLowerCase();
+ const password=$('syncPassword')?.value||'';
+ if(!username||! /^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)){status('Username must be 3–24 characters: letters, numbers, _ or -; start with a letter or number.','error');return null}
+ if(password.length<8){status('Use a password with at least 8 characters.','error');return null}
+ return {username,password,email:username+'@accounts.examos.invalid'};
+}
+async function authenticate(mode){
+ const input=credentials();if(!input)return;
+ const create=$('syncCreateBtn'),login=$('syncLoginBtn');if(create)create.disabled=true;if(login)login.disabled=true;
+ status(mode==='create'?'Creating your private ExamOS account…':'Signing in to ExamOS…','busy');
+ try{
+  if(mode==='create'){
+   const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});
+   if(error)throw error;
+   if(!data.session){status('Supabase requires email confirmation. Disable Confirm email in Authentication settings, then try creating the account again.','error')}
+   else{user=data.user;showAuth();await pullAndPushFirstSync()}
+  }else{
+   const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});
+   if(error)throw error;
+   user=data.user;showAuth();await pullAndPushFirstSync();
+  }
+ }catch(e){console.error('ExamOS account authentication failed',e);status(e.message||'Could not authenticate. Check username and password.','error')}
+ finally{if($('syncCreateBtn'))$('syncCreateBtn').disabled=false;if($('syncLoginBtn'))$('syncLoginBtn').disabled=false}
 }
 async function signOut(){await client.auth.signOut();user=null;if(channel){client.removeChannel(channel);channel=null}showAuth();status('Signed out. This device keeps its local copy.')}
 async function start(){
@@ -83,7 +102,7 @@ async function start(){
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const {data:{session},error}=await client.auth.getSession();if(error)console.error(error);
  user=session?.user||null;showAuth();
- if(user)await pullAndPushFirstSync();else status('Sign in with the same email on your phone and PC to enable cloud sync.');
+ if(user)await pullAndPushFirstSync();else status('Create a username and password, then use them on your other device.');
  client.auth.onAuthStateChange((event,session)=>{
   const next=session?.user||null;
   if(next&&(!user||next.id!==user.id)){user=next;showAuth();setTimeout(()=>pullAndPushFirstSync(),0)}
