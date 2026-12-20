@@ -3,8 +3,10 @@
 const SUPABASE_URL='https://fqlzockpatvxnqciquae.supabase.co';
 const SUPABASE_KEY='sb_publishable_ghrTT5m0dFCzXXSx0Qi0HA_R0R6FrdH';
 const KEYS=['examos-study-v1','examos-topics-v1','examos-notes-v1','examos-beta-lab-v1'];
+const FOCUS_KEY='examos-focus-session-v1';
 const $=id=>document.getElementById(id);
 let client=null,user=null,suppress=false,syncing=false,authBusy=false;
+let focusChannel=null;
 const rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
 const dirtyKey=key=>'examos-cloud-dirty:'+key;
 function isDirty(key){return localStorage.getItem(dirtyKey(key))==='1'}
@@ -61,6 +63,32 @@ async function pullAndPushFirstSync(){
  }catch(e){console.error('ExamOS initial cloud sync failed',e);status('Cloud unavailable. Your study data remains saved on this device and will retry.','error')}
  finally{syncing=false}
 }
+
+async function publishFocusSession(payload){
+ if(!user||!client||!navigator.onLine)return false;
+ const {error}=await client.from('examos_sync_records').upsert({user_id:user.id,record_key:FOCUS_KEY,payload,updated_at:new Date().toISOString()},{onConflict:'user_id,record_key'});
+ if(error){console.error('ExamOS focus event sync failed',error);status('Focus session is saved here; cloud update will retry when connected.','error');return false}
+ return true;
+}
+function emitFocusSession(payload){if(payload)window.dispatchEvent(new CustomEvent('examos:focus-session',{detail:payload}))}
+async function fetchFocusSession(){
+ if(!user||!client||!navigator.onLine)return;
+ const {data,error}=await client.from('examos_sync_records').select('payload').eq('user_id',user.id).eq('record_key',FOCUS_KEY).maybeSingle();
+ if(error){console.error('ExamOS focus session fetch failed',error);return}
+ if(data?.payload)emitFocusSession(data.payload);
+}
+function watchFocusSession(){
+ if(!user||!client)return;
+ if(focusChannel){client.removeChannel(focusChannel);focusChannel=null}
+ focusChannel=client.channel('examos-focus-session-'+user.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'examos_sync_records',filter:'user_id=eq.'+user.id},change=>{
+   const row=change.new||change.old;
+   if(row?.record_key===FOCUS_KEY&&row.payload)emitFocusSession(row.payload);
+  }).subscribe();
+ fetchFocusSession();
+}
+window.ExamOSCloud={publishFocusSession,isConnected:()=>!!user};
+
 function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key)}
 function showAuth(){
  const box=$('syncAuthBox');if(!box)return;
@@ -85,11 +113,11 @@ async function start(){
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  const {data:{session},error}=await client.auth.getSession();if(error)console.error(error);
  user=session?.user||null;showAuth();
- if(user)await pullAndPushFirstSync();else status('Create a username and password, then use them on your other device.');
+ if(user){await pullAndPushFirstSync();watchFocusSession()}else status('Create a username and password, then use them on your other device.');
  client.auth.onAuthStateChange((event,session)=>{
   const next=session?.user||null;
-  if(next&&(!user||next.id!==user.id)){user=next;showAuth();queueMicrotask(()=>pullAndPushFirstSync())}
-  else if(!next&&user){user=null;showAuth();status('Signed out. Your local data remains on this device.')}
+  if(next&&(!user||next.id!==user.id)){user=next;showAuth();queueMicrotask(async()=>{await pullAndPushFirstSync();watchFocusSession()})}
+  else if(!next&&user){user=null;if(focusChannel){client.removeChannel(focusChannel);focusChannel=null}showAuth();status('Signed out. Your local data remains on this device.')}
  });
  const original=Storage.prototype.setItem;
  Storage.prototype.setItem=function(key,value){const result=original.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
