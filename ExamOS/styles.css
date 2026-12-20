@@ -578,3 +578,24 @@ body.focus-active .timer-ring #timerSubtext{display:block;position:relative;z-in
 
 /* Focus completion confirmation — compact and responsive on desktop and mobile. */
 .focus-saved-dialog{width:min(92vw,390px);max-width:390px;text-align:center;padding:28px 26px 24px;border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 80px #10182735;color:var(--text,#263247)}.focus-saved-dialog::backdrop{background:#10182788;backdrop-filter:blur(5px)}.focus-saved-mark{width:48px;height:48px;margin:0 auto 15px;border-radius:16px;display:grid;place-items:center;background:#e9f8f0;color:#168657;font-size:25px;font-weight:800}.focus-saved-dialog h2{font-size:21px;margin:7px 0 14px}.focus-saved-duration{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0;color:#7564e5}.focus-saved-duration strong{font:800 42px Manrope;letter-spacing:-2px;font-variant-numeric:tabular-nums}.focus-saved-duration span{font-size:12px;font-weight:700}.focus-saved-subject{font-size:13px;font-weight:750;margin:9px 0 4px}.focus-saved-device{font-size:11px;line-height:1.5;color:var(--muted,#8993a4);margin:0 auto 18px;max-width:280px}.focus-saved-dialog .modal-submit{width:100%;margin-top:4px}body[data-theme="dark"] .focus-saved-dialog{background:#1c2637;color:#e6eaf2;border-color:#30394a}body[data-theme="dark"] .focus-saved-mark{background:#183b32;color:#79ddb0}@media(max-width:600px){.focus-saved-dialog{padding:24px 20px 20px;border-radius:18px}.focus-saved-duration strong{font-size:38px}}
+
+
+/* Live elapsed clock beside the focus countdown */
+.timer-live-clock{min-width:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:13px 16px;border:1px solid #e5e8f1;border-radius:14px;background:#f8f9fd;color:#27334a;font-variant-numeric:tabular-nums}
+.timer-live-clock[hidden]{display:none!important}
+.timer-live-clock small{font-size:8px;letter-spacing:1.5px;font-weight:800;color:#8b94a5}
+.timer-live-clock strong{font-size:25px;line-height:1.1;letter-spacing:-1px;font-weight:800}
+.timer-live-clock>span:last-child{font-size:9px;color:#8b94a5}
+.timer-live-pulse{width:7px;height:7px;border-radius:50%;background:#24b47e;box-shadow:0 0 0 0 #24b47e55;animation:timer-live-pulse 1.6s infinite}
+@keyframes timer-live-pulse{70%{box-shadow:0 0 0 7px #24b47e00}100%{box-shadow:0 0 0 0 #24b47e00}}
+body[data-theme="dark"] .timer-live-clock{background:#111b2b;border-color:#39465c;color:#f5f7fb}
+body[data-theme="dark"] .timer-live-clock small,body[data-theme="dark"] .timer-live-clock>span:last-child{color:#9eabc0}
+body.focus-active .timer-main{justify-content:center;flex-direction:row;flex-wrap:wrap;gap:clamp(12px,4vw,42px)}
+body.focus-active .timer-ring{width:min(52vw,270px);height:min(52vw,270px)}
+body.focus-active .timer-live-clock{min-width:clamp(105px,19vw,170px);padding:clamp(14px,2.5vw,24px);border-color:#34425a;background:#19263a;color:#fff;align-self:center;box-shadow:0 12px 40px #0003}
+body.focus-active .timer-live-clock small{color:#9eabc0;font-size:9px}
+body.focus-active .timer-live-clock strong{font-size:clamp(25px,4.8vw,42px);color:#fff}
+body.focus-active .timer-live-clock>span:last-child{color:#9eabc0}
+body.focus-active .timer-actions{flex-basis:100%;width:100%}
+body.focus-active.focus-dim .timer-live-clock{opacity:.12;transition:opacity 2.8s ease}
+@media(max-width:420px){body.focus-active .timer-main{gap:10px}body.focus-active .timer-ring{width:48vw;height:48vw}body.focus-active .timer-live-clock{min-width:94px;padding:12px}body.focus-active .timer-live-clock strong{font-size:24px}}
