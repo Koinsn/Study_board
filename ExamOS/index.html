@@ -35,7 +35,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
         <div class="breadcrumb">ExamOS <span>/</span> <b id="pageName">Overview</b></div>
-        <div class="top-actions"><span class="today-date" id="todayDate"></span><button class="avatar" title="Study workspace">S</button></div>
+        <div class="top-actions"><span class="storage-indicator" title="Orange: saved on this device. Green: cloud sync planned"><i class="device-dot"></i><span>Device</span><i class="cloud-dot"></i><span class="cloud-label">Cloud · coming soon</span></span><span class="today-date" id="todayDate"></span><button class="avatar" title="Study workspace">S</button></div>
       </header>
 
       <section class="view active" id="view-home">
@@ -45,7 +45,7 @@
         </div>
         <section class="timer-panel panel">
           <div class="timer-top"><div><div class="eyebrow">FOCUS SESSION</div><h2>Ready to focus?</h2><p class="muted">Choose what you're studying, set a target, and start.</p></div><span class="timer-state" id="timerState">READY</span></div>
-          <div class="timer-controls"><label>Subject<select id="focusSubject"></select></label><label class="timer-topic-field">Topic<input id="focusTopic" list="focusTopicOptions" placeholder="What are you studying?"><datalist id="focusTopicOptions"></datalist></label><label>Focus length<select id="focusLength"><option value="1500">25 min</option><option value="3000" selected>50 min</option><option value="3600">60 min</option><option value="5400">90 min</option></select></label></div>
+          <div class="timer-controls"><label>Subject<select id="focusSubject"></select></label><label class="timer-topic-field">Topic<input id="focusTopic" list="focusTopicOptions" placeholder="What are you studying?"><datalist id="focusTopicOptions"></datalist></label><label>Focus length<select id="focusLength"><option value="1500">25 min</option><option value="3000" selected>50 min</option><option value="3600">60 min</option><option value="5400">90 min</option></select></label><button class="timer-mode-btn" id="timerMode" type="button" aria-pressed="false">∞ Continuous</button></div>
           <div class="timer-main"><div class="timer-ring" id="timerRing"><div><strong id="timerDisplay">50:00</strong><small id="timerSubtext">FOCUS TIME</small></div></div><div class="timer-actions"><button class="primary-btn" id="timerStart">Start focus</button><button class="secondary-btn" id="timerPause" hidden>Pause</button><button class="secondary-btn" id="timerFinish" hidden>Finish & save</button><button class="quiet-btn" id="timerReset" hidden>Reset</button><p id="timerMessage">Your actual study time is recorded when you finish.</p></div></div>
         </section>
         <section class="focus-panel"><div class="focus-copy"><div class="eyebrow">YOUR NEXT STUDY SESSION</div><h2>Know exactly what to read next.</h2><p>Choose a topic, study it, then record what you understood and what needs another look.</p><div class="focus-stats"><span id="topicProgress">No topics added</span><span><b id="revisionCount">0</b> to revise</span></div><div class="progress-track"><span id="topicProgressBar"></span></div></div><div class="next-topic-wrap"><div class="next-label">UP NEXT</div><div id="nextTopicCard"></div></div><button class="add-topic-quick" data-open="topicModal">＋ Add syllabus topic</button></section>
