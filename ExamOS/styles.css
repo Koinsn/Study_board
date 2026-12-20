@@ -567,3 +567,10 @@ body.focus-active.focus-dim .timer-ring,body.focus-active.focus-dim .timer-ring:
 @keyframes focus-breathe{0%,100%{transform:scale(.97);box-shadow:0 0 0 1px #9b8cff18,0 0 24px #8b7cf033}50%{transform:scale(1.035);box-shadow:0 0 0 8px #9b8cff0c,0 0 52px #8b7cf066}}
 @keyframes focus-inner-breathe{0%,100%{transform:scale(.985)}50%{transform:scale(.94)}}
 @media(prefers-reduced-motion:reduce){body.focus-active .timer-ring,body.focus-active .timer-ring:before{animation:none}}
+
+/* Keep the countdown readable above the animated focus-ring layers. */
+body.focus-active .timer-ring{isolation:isolate}
+body.focus-active .timer-ring:before{z-index:0}
+body.focus-active .timer-ring>div{position:relative;z-index:2!important;display:block;visibility:visible;opacity:1}
+body.focus-active .timer-ring #timerDisplay{display:block;position:relative;z-index:3;color:#fff!important;font-size:clamp(42px,9vw,76px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;visibility:visible!important;opacity:1!important;text-shadow:0 2px 18px #0008}
+body.focus-active .timer-ring #timerSubtext{display:block;position:relative;z-index:3;margin-top:7px;color:#c4cce0!important;font-size:10px;font-weight:700;letter-spacing:1.6px;visibility:visible!important;opacity:1!important}
