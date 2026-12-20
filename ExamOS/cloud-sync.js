@@ -36,7 +36,7 @@ async function pushKey(key){
  if(!user||!navigator.onLine||!isDirty(key))return;
  const payload=localPayload(key);if(payload===null)return;
  try{const {error}=await client.from('examos_sync_records').upsert({user_id:user.id,record_key:key,payload,updated_at:new Date().toISOString()},{onConflict:'user_id,record_key'});if(error)throw error;clearDirty(key)}
- catch(e){console.error('ExamOS cloud save failed',e);status('Offline or cloud unavailable. Your changes are safe on this device and will retry automatically.','error');throw e}
+ catch(e){console.error('ExamOS cloud save failed',e);status('Cloud save failed. Your changes are safe on this device; reconnect or use Sync now to retry.','error');throw e}
 }
 async function pushPending(){
  if(!user||!navigator.onLine)return;
@@ -82,7 +82,7 @@ async function pullAndPushFirstSync(){
    else if(local!==null){writes.push({user_id:user.id,record_key:key,payload:local,updated_at:new Date().toISOString()});}
   }
   if(writes.length){const result=await client.from('examos_sync_records').upsert(writes,{onConflict:'user_id,record_key'});if(result.error)throw result.error;for(const row of writes)clearDirty(row.record_key)}
-  applyInMemory();status('Synced on app open. Refresh the page whenever you want to sync again.','ok');
+  applyInMemory();status('Synced. Use Sync now whenever you want to fetch updates from your other device.','ok');
  }catch(e){console.error('ExamOS initial cloud sync failed',e);status('Cloud unavailable. Your study data remains saved on this device and will retry.','error')}
  finally{syncing=false}
 }
@@ -126,7 +126,7 @@ function showAuth(){
  box.innerHTML=user?'<div class="sync-account"><span>Connected as <b>'+escapeHtml(user.user_metadata?.username||user.email?.split('@')[0]||'ExamOS user')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncUsername">Username</label><input id="syncUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"><label class="sync-email-label" for="syncPassword">Password</label><input id="syncPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="syncCreateBtn">Create account</button><button type="button" class="secondary-btn" id="syncLoginBtn">Sign in</button></div><small>No email address is needed. Use the same private username and password on your PC and phone. Keep your password private.</small>';
  $('syncCreateBtn')?.addEventListener('click',()=>authenticate('create'));$('syncLoginBtn')?.addEventListener('click',()=>authenticate('login'));$('syncSignOutBtn')?.addEventListener('click',signOut);
 }
-async function manualSync(){if(!user){status('Sign in to sync your data.','error');return}const b=$('syncNowBtn');if(b)b.disabled=true;try{await pullAndPushFirstSync();await fetchFocusSession();await flushPendingFocus()}finally{if(b)b.disabled=false}}
+async function manualSync(){if(!user){status('Sign in to sync your data.','error');return}const b=$('syncNowBtn');if(b)b.disabled=true;try{while(syncing)await new Promise(resolve=>setTimeout(resolve,100));await pullAndPushFirstSync();await fetchFocusSession();await flushPendingFocus()}finally{if(b)b.disabled=false}}
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function credentials(){const username=$('syncUsername')?.value.trim().toLowerCase(),password=$('syncPassword')?.value||'';if(!username||! /^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)){status('Username must be 3–24 characters: letters, numbers, _ or -; start with a letter or number.','error');return null}if(password.length<8){status('Use a password with at least 8 characters.','error');return null}return {username,password,email:username+'@accounts.examos.invalid'}}
 async function authenticate(mode){
