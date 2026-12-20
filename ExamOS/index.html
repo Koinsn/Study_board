@@ -41,7 +41,7 @@
       <section class="view active" id="view-home">
         <div class="welcome-row">
           <div><div class="eyebrow">YOUR STUDY SPACE</div><h1 id="greeting">Good evening.</h1><p class="muted">A clear plan. Less admin. More actual study.</p></div>
-          <button class="primary-btn" data-open="scheduleModal">＋ Add study block</button>
+          <div class="welcome-actions"><button class="secondary-btn" id="logSessionBtn">◷ Log study</button><button class="primary-btn" data-open="scheduleModal">＋ Add study block</button></div>
         </div>
         <div class="summary-grid">
           <article class="stat-card"><div class="stat-top"><span>Active subjects</span><span class="stat-icon violet">▤</span></div><strong id="activeCount">8</strong><small>Priority subjects</small></article>
@@ -97,6 +97,7 @@
       <button class="primary-btn modal-submit" id="saveBlock">Save block</button>
     </form>
   </dialog>
+  <dialog class="modal" id="sessionModal"><form method="dialog" id="sessionForm"><div class="modal-head"><div><div class="eyebrow">RECORD THE WORK</div><h2>Log study session</h2></div><button class="close-btn" aria-label="Close">×</button></div><label>Subject<select id="sessionSubject" required></select></label><label>Minutes studied<input id="sessionMinutes" type="number" min="1" max="720" value="60" required></label><label>What did you work on? <input id="sessionNote" maxlength="120" placeholder="Optional"></label><button class="primary-btn modal-submit">Save session</button></form></dialog>
   <script src="./app.js"></script>
 </body>
 </html>
