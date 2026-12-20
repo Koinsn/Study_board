@@ -487,3 +487,57 @@ body[data-theme="dark"] #view-calendar .gcal-time-head,body[data-theme="dark"] #
 /* Month-only calendar: remove view-switch remnants and keep month grid full width */
 #view-calendar .gcal-view-switch{display:none!important}
 #view-calendar .gcal-calendar-card{width:100%}
+
+
+/* Calm study-notebook palette: warm neutrals with restrained sage accents. */
+:root{
+  color-scheme:light;
+  --ink:#303936;
+  --muted:#77817b;
+  --line:#e5e6df;
+  --purple:#718477;
+  --navy:#e9e9e1;
+  --green:#66806f;
+  background:#f3f2ec;
+}
+body{background:#f3f2ec;color:#303936}
+.sidebar{background:#e7e8df;color:#36413b;border-right:1px solid #daddd2}
+.brand,.brand strong{color:#344039}
+.brand-mark{background:#748778;color:#fff}
+.brand small,.sync-note small{color:#778278}
+.side-label,.eyebrow{color:#7e897f}
+.nav-item{color:#657168}
+.nav-item:hover,.nav-item.active{background:#d8ded5;color:#344039}
+.nav-item.active{box-shadow:inset 3px 0 #718477}
+.sync-note{border-color:#d5d9d0}
+.main{color:#303936}
+.topbar{border-color:#e1e3dc}
+.breadcrumb,.today-date{color:#77817b}
+.breadcrumb b{color:#3e4942}
+.stat-card,.panel,.log-stat{background:#fbfaf6;border-color:#e5e6df}
+.primary-btn{background:#718477;color:#fff;box-shadow:none}
+.primary-btn:hover{background:#5f7566;transform:none}
+.secondary-btn{background:#eeefe9;border:1px solid #dfe2d9;color:#4f5d53}
+.secondary-btn:hover{background:#e4e8df}
+.text-btn,.quiet-btn{color:#687d6e}
+.task-row,.study-block{background:#f4f4ee;border-color:#e7e8e0}
+input,select,textarea{border-color:#dfe2da}
+input:focus,select:focus,textarea:focus{outline:2px solid #aab9aa;outline-offset:1px}
+.calendar-day{background:#fbfaf6;border-color:#e5e6df}
+.calendar-day:hover{border-color:#aab8aa;background:#f1f3ed}
+.calendar-day.selected{background:#e7ede5;border-color:#9eaf9f}
+.calendar-day.today .ad-day{color:#627a68}
+.modal{background:#fbfaf6;color:#303936;border-color:#e2e4dc}
+.modal::backdrop{background:#30393666}
+.personal-note-card,.topic-row{background:#fbfaf6;border-color:#e5e6df}
+.beta-status-pill,.beta-feature-status{background:#e8ede7;color:#607666}
+@media(prefers-reduced-motion:no-preference){.panel,.stat-card,.nav-item,.primary-btn{transition:background-color .16s ease,border-color .16s ease,color .16s ease}}
+body[data-theme="dark"]{color-scheme:dark}
+body[data-theme="dark"] .sidebar{background:#202a27;color:#e3e9e3;border-color:#34413a}
+body[data-theme="dark"] .brand,body[data-theme="dark"] .brand strong{color:#e3e9e3}
+body[data-theme="dark"] .brand-mark{background:#718477}
+body[data-theme="dark"] .nav-item{color:#b8c4ba}
+body[data-theme="dark"] .nav-item:hover,body[data-theme="dark"] .nav-item.active{background:#34413a;color:#f2f5f1}
+body[data-theme="dark"] .sync-note{border-color:#3b4940}
+body[data-theme="dark"] .primary-btn{background:#718477;color:#fff}
+body[data-theme="dark"] .secondary-btn{background:#2a3730;border-color:#405047;color:#e2e9e2}
