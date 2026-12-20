@@ -441,3 +441,46 @@ body[data-theme="dark"] #view-calendar .gcal-selected-head p{
   #view-calendar .gcal-toolbar-left h1{font-size:18px}
   #view-calendar .gcal-selected-head h2{font-size:17px}
 }
+
+/* Nepali BS month grid and Google Calendar-inspired week/day timeline */
+#view-calendar .gcal-month-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line,#e5e7ed);background:var(--panel,#fff)}
+#view-calendar .gcal-month-weekdays>span{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 3px;color:var(--text);font-size:12px;font-weight:750}
+#view-calendar .gcal-month-weekdays>span small{font-size:9px;font-weight:500;color:var(--muted)}
+#view-calendar .gcal-month-cell{min-width:0;position:relative;border-right:1px solid var(--line,#e7eaf0);border-bottom:1px solid var(--line,#e7eaf0);background:var(--panel,#fff)}
+#view-calendar .gcal-date-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:auto;min-height:42px;padding:3px 1px;border:0;background:transparent;color:var(--text);cursor:pointer}
+#view-calendar .gcal-date-button b{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font-size:15px;font-weight:800}
+#view-calendar .gcal-date-button small{font-size:9px;color:var(--muted);font-weight:500}
+#view-calendar .gcal-month-cell.today .gcal-date-button b{background:var(--accent,#7564d8);color:#fff}
+#view-calendar .gcal-month-cell.selected{outline:2px solid var(--accent,#7564d8);outline-offset:-2px;background:color-mix(in srgb,var(--accent,#7564d8) 6%,var(--panel,#fff))}
+#view-calendar .gcal-month-cell.outside .gcal-date-button{opacity:.38}
+#view-calendar .gcal-time-view{max-height:calc(100vh - 230px);min-height:440px;overflow:auto;border:1px solid var(--line,#e5e7ed);border-radius:0 0 12px 12px;background:var(--panel,#fff);overscroll-behavior:contain}
+#view-calendar .gcal-time-head{position:sticky;top:0;z-index:8;min-width:max-content;grid-template-columns:58px repeat(7,minmax(110px,1fr));background:var(--panel,#fff);border-bottom:1px solid var(--line,#e5e7ed)}
+#view-calendar .gcal-time-day{min-height:72px;padding:9px 5px;gap:4px;border-left:1px solid var(--line,#e5e7ed);background:var(--panel,#fff);color:var(--text);cursor:pointer}
+#view-calendar .gcal-time-day>small:first-child{font-size:10px;color:var(--muted);font-weight:700}
+#view-calendar .gcal-time-day>b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:19px}
+#view-calendar .gcal-time-day.selected>b{background:color-mix(in srgb,var(--accent,#7564d8) 15%,transparent);color:var(--accent,#7564d8)}
+#view-calendar .gcal-time-day .bs-day-head{font-size:9px;color:var(--muted)}
+#view-calendar .gcal-time-body{min-width:max-content;grid-template-columns:58px repeat(7,minmax(110px,1fr))}
+#view-calendar .gcal-time-gutter{width:58px}
+#view-calendar .gcal-hour-label{height:56px;font-size:10px;padding-right:10px;color:var(--muted)}
+#view-calendar .gcal-time-column{min-width:110px;grid-template-rows:repeat(17,56px);background:var(--panel,#fff)}
+#view-calendar .gcal-hour-slot{height:56px;border-top:1px solid var(--line,#e9ebf0);background:transparent}
+#view-calendar .gcal-positioned-event{left:4px;right:4px}
+#view-calendar .gcal-positioned-event .gcal-event{width:100%;height:100%;text-align:left;padding:5px 7px;font-size:11px}
+body[data-theme="dark"] #view-calendar .gcal-time-view{border-color:#354258}
+body[data-theme="dark"] #view-calendar .gcal-time-head,body[data-theme="dark"] #view-calendar .gcal-time-day{background:#1c2637;border-color:#354258}
+@media(max-width:760px){
+ #view-calendar .gcal-month-grid{min-height:0;grid-template-rows:repeat(6,minmax(78px,auto))}
+ #view-calendar .gcal-month-cell{padding:3px 2px 17px}
+ #view-calendar .gcal-date-button{min-height:38px}
+ #view-calendar .gcal-date-button b{width:24px;height:24px;font-size:12px}
+ #view-calendar .gcal-date-button small{font-size:8px}
+ #view-calendar .gcal-month-weekdays>span{flex-direction:column;gap:1px;padding:6px 1px;font-size:10px}
+ #view-calendar .gcal-month-weekdays>span small{font-size:8px}
+ #view-calendar .gcal-time-view{max-height:calc(100vh - 200px);min-height:420px}
+ #view-calendar .gcal-time-head,#view-calendar .gcal-time-body{grid-template-columns:44px repeat(7,minmax(92px,1fr))}
+ #view-calendar .gcal-time-head[style*="repeat(1"]{grid-template-columns:44px minmax(0,1fr)!important;min-width:0}
+ #view-calendar .gcal-time-body[style*="repeat(1"]{grid-template-columns:44px minmax(0,1fr)!important;min-width:0}
+ #view-calendar .gcal-time-gutter{width:44px}
+ #view-calendar .gcal-time-column{min-width:92px}
+}
