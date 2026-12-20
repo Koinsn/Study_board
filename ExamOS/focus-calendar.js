@@ -50,3 +50,25 @@ $("exportBtn").addEventListener("click",()=>{}); // The existing app backup hand
 $("importFile").addEventListener("change",()=>setTimeout(()=>{renderCalendar();renderLogs();refreshSubjects()},500));
 refreshSubjects();applyTheme();timerUI();renderCalendar();renderLogs();\nwindow.ExamOSFocus={startTopic(subject,topic){if(app.state.timer){alert("Finish or reset your current timer before starting another topic.");return} $("focusSubject").value=subject;$("focusTopic").value=topic;$("timerStart").click();}};
 if(app.state.timer?.status==="running"){tick=setInterval(timerUI,1000)}
+
+/* Daily proverb and a separate non-study break timer */
+const thoughts=[
+ ["Little by little, a little becomes a lot.","Proverb"],
+ ["It always seems impossible until it's done.","A reminder"],
+ ["A journey of a thousand miles begins with a single step.","Proverb"],
+ ["Slow progress is still progress.","A reminder"],
+ ["The secret of getting ahead is getting started.","A reminder"],
+ ["Small daily improvements lead to remarkable results.","A reminder"],
+ ["After a pause, the mind can return with fresh strength.","A study thought"],
+ ["Great things are done by a series of small things brought together.","A reminder"]
+];
+const dayIndex=Math.floor(Date.now()/86400000)%thoughts.length;
+$("dailyProverb").textContent="“"+thoughts[dayIndex][0]+"”";
+$("dailyProverbType").textContent=thoughts[dayIndex][1]+" · changes daily";
+let refreshRemaining=0,refreshEnd=0,refreshInterval=null,refreshPaused=false;
+const refreshTips={2:"Look away from the screen, relax your shoulders, and breathe slowly.",5:"Stand up, stretch, drink water, and take a short walk."};
+function refreshDisplay(){const mm=pad(Math.floor(refreshRemaining/60)),ss=pad(refreshRemaining%60);$("refreshCountdown").textContent=mm+":"+ss}
+function stopRefresh(){if(refreshInterval)clearInterval(refreshInterval);refreshInterval=null;refreshRemaining=0;refreshPaused=false;$("refreshTimer").hidden=true;document.querySelectorAll("[data-refresh-minutes]").forEach(b=>b.disabled=false)}
+function tickRefresh(){refreshRemaining=Math.max(0,Math.ceil((refreshEnd-Date.now())/1000));refreshDisplay();if(refreshRemaining<=0){clearInterval(refreshInterval);refreshInterval=null;refreshPaused=true;$("refreshHint").textContent="Break complete. Take a breath, then return to your subject.";$("refreshStop").textContent="Done";try{if("vibrate"in navigator)navigator.vibrate([120,70,120])}catch{}}}
+document.querySelectorAll("[data-refresh-minutes]").forEach(b=>b.addEventListener("click",()=>{if(refreshInterval)clearInterval(refreshInterval);const mins=Number(b.dataset.refreshMinutes);refreshRemaining=mins*60;refreshEnd=Date.now()+refreshRemaining*1000;refreshPaused=false;$("refreshHint").textContent=refreshTips[mins];$("refreshTimer").hidden=false;$("refreshStop").textContent="End break";document.querySelectorAll("[data-refresh-minutes]").forEach(x=>x.disabled=true);refreshDisplay();refreshInterval=setInterval(tickRefresh,250)}));
+$("refreshStop").addEventListener("click",stopRefresh);
