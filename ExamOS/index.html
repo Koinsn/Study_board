@@ -24,6 +24,7 @@
         <button class="nav-item" data-view="subjects"><span>▤</span> Subjects</button>
         <button class="nav-item" data-view="topics"><span>▥</span> Reading list</button>
         <button class="nav-item" data-view="tasks"><span>✓</span> Tasks</button>
+        <button class="nav-item" data-open="helpModal"><span>?</span> How to use</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sync-note"><span class="status-dot"></span><span><b>Saved on this device</b><small>Cloud sync not connected</small></span></div>
@@ -45,28 +46,16 @@
           <div class="welcome-actions"><button class="secondary-btn" id="logSessionBtn">◷ Log study</button><button class="primary-btn" data-open="scheduleModal">＋ Add study block</button></div>
         </div>
         <section class="focus-panel"><div class="focus-copy"><div class="eyebrow">YOUR NEXT STUDY SESSION</div><h2>Know exactly what to read next.</h2><p>Choose a topic, study it, then record what you understood and what needs another look.</p><div class="focus-stats"><span id="topicProgress">No topics added</span><span><b id="revisionCount">0</b> to revise</span></div><div class="progress-track"><span id="topicProgressBar"></span></div></div><div class="next-topic-wrap"><div class="next-label">UP NEXT</div><div id="nextTopicCard"></div></div><button class="add-topic-quick" data-open="topicModal">＋ Add syllabus topic</button></section>
-        <div class="summary-grid">
-          <article class="stat-card"><div class="stat-top"><span>Active subjects</span><span class="stat-icon violet">▤</span></div><strong id="activeCount">8</strong><small>Priority subjects</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Credit load</span><span class="stat-icon blue">◈</span></div><strong>24 <i>credits</i></strong><small>Immediate exam target</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><span class="stat-icon green">✓</span></div><strong id="doneCount">0</strong><small id="taskCountLabel">of 0 tasks</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Study time</span><span class="stat-icon amber">◷</span></div><strong id="weekHours">0h</strong><small>This week</small></article>
-        </div>
+        <div class="simple-stats"><span><b id="activeCount">8</b> priority subjects</span><span><b>24</b> credits</span><span><b id="weekHours">0m</b> studied this week</span></div>
         <div class="content-grid">
           <section class="panel today-panel">
             <div class="panel-heading"><div><div class="eyebrow">FOCUS</div><h2>Today's plan</h2></div><button class="text-btn" data-view="timetable">Full timetable ↗</button></div>
             <div id="todayBlocks" class="today-blocks"></div>
             <button class="add-inline" data-open="scheduleModal">＋ Add a study block</button>
           </section>
-          <section class="panel task-panel">
-            <div class="panel-heading"><div><div class="eyebrow">KEEP MOVING</div><h2>Next tasks</h2></div><button class="text-btn" data-view="tasks">All tasks ↗</button></div>
-            <form id="quickTaskForm" class="quick-task"><input id="quickTaskInput" placeholder="What needs to get done?" maxlength="100" required><button aria-label="Add task">＋</button></form>
-            <div id="homeTasks" class="task-list"></div>
-          </section>
+
         </div>
-        <section class="panel subjects-panel">
-          <div class="panel-heading"><div><div class="eyebrow">YOUR EXAM LOAD</div><h2>Subject snapshot</h2></div><button class="text-btn" data-view="subjects">View all subjects ↗</button></div>
-          <div id="subjectSnapshot" class="subject-snapshot"></div>
-        </section>
+
       </section>
 
       <section class="view" id="view-timetable">
@@ -104,6 +93,7 @@
   <dialog class="modal" id="sessionModal"><form method="dialog" id="sessionForm"><div class="modal-head"><div><div class="eyebrow">RECORD THE WORK</div><h2>Log study session</h2></div><button class="close-btn" aria-label="Close">×</button></div><label>Subject<select id="sessionSubject" required></select></label><label>Minutes studied<input id="sessionMinutes" type="number" min="1" max="720" value="60" required></label><label>What did you work on? <input id="sessionNote" maxlength="120" placeholder="Optional"></label><button class="primary-btn modal-submit">Save session</button></form></dialog>
   <dialog class="modal" id="topicModal"><form id="topicForm"><div class="modal-head"><div><div class="eyebrow">BUILD YOUR READING MAP</div><h2>Add a syllabus topic</h2></div><button type="button" class="close-btn" data-close="topicModal">×</button></div><label>Subject<select id="newTopicSubject" required></select></label><label>Chapter or topic<input id="newTopicTitle" maxlength="140" placeholder="e.g. Bending moment diagrams" required></label><label>Optional note<input id="newTopicNote" maxlength="180" placeholder="Page, lecture, or what to cover"></label><button class="primary-btn modal-submit">Add to reading list</button></form></dialog>
   <dialog class="modal" id="studyModal"><form id="studyForm"><div class="modal-head"><div><div class="eyebrow">STUDY SESSION</div><h2>What did you study?</h2></div><button type="button" class="close-btn" data-close="studyModal">×</button></div><label>Subject<select id="studySubject" required></select></label><label>Topic<input id="studyTopic" required></label><label>Study duration<select id="studyDuration"><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label><label>How well did you understand it?<select id="studyConfidence"><option value="high">I understand it</option><option value="medium" selected>Mostly understood</option><option value="low">Need to revise</option></select></label><label>What did you read / where did you stop? <input id="studyNote" maxlength="180" placeholder="Optional short note"></label><button class="primary-btn modal-submit">Finish session</button></form></dialog>
+  <dialog class="modal help-modal" id="helpModal"><div class="modal-head"><div><div class="eyebrow">A SIMPLE STUDY ROUTINE</div><h2>How to use ExamOS</h2></div><button type="button" class="close-btn" data-close="helpModal">×</button></div><ol class="help-steps"><li><b>Add your syllabus topics</b><span>Open Reading list, choose a subject, and add one chapter or topic at a time from your confirmed syllabus.</span></li><li><b>Start with “Up next”</b><span>On Overview, press Start studying. ExamOS opens that topic and starts it as In progress.</span></li><li><b>Study, then record honestly</b><span>Choose how well you understood it. “Need to revise” sends it back into your revision queue.</span></li><li><b>Check the Reading list</b><span>Use the status beside a topic to update it, or remove a topic you added by mistake.</span></li><li><b>Keep your data safe</b><span>Use Export backup regularly. Import backup restores your saved progress on this device.</span></li></ol><p class="help-tip">You do not need to fill every section. Start with the Reading list and a study session.</p></dialog>
   <script src="./app.js"></script><script src="./study-desk.js"></script>
 </body>
 </html>
