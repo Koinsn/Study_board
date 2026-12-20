@@ -484,3 +484,6 @@ body[data-theme="dark"] #view-calendar .gcal-time-head,body[data-theme="dark"] #
  #view-calendar .gcal-time-gutter{width:44px}
  #view-calendar .gcal-time-column{min-width:92px}
 }
+/* Month-only calendar: remove view-switch remnants and keep month grid full width */
+#view-calendar .gcal-view-switch{display:none!important}
+#view-calendar .gcal-calendar-card{width:100%}
