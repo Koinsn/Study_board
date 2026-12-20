@@ -410,3 +410,34 @@ body[data-theme="dark"] .gcal-festival-alert button{background:#a77b32;color:#ff
 
 .gcal-time-festival{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9a6b20;font-size:9px;font-weight:750}
 body[data-theme="dark"] .gcal-time-festival{color:#e4bd75}
+
+
+/* Nepali-first calendar hierarchy: BS is primary, Gregorian is secondary. */
+#view-calendar .gcal-toolbar-left h1{
+  font-size:clamp(19px,2vw,24px);
+  font-weight:800;
+  letter-spacing:-.025em;
+}
+#view-calendar .gcal-toolbar-right .gcal-bs-month{
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted);
+}
+#view-calendar .gcal-selected-head h2{
+  font-size:clamp(18px,2vw,22px);
+  font-weight:800;
+  line-height:1.35;
+  letter-spacing:-.02em;
+}
+#view-calendar .gcal-selected-head p{
+  font-size:11px;
+  color:var(--muted);
+  font-weight:500;
+}
+body[data-theme="dark"] #view-calendar .gcal-selected-head p{
+  color:#aab5c7;
+}
+@media(max-width:760px){
+  #view-calendar .gcal-toolbar-left h1{font-size:18px}
+  #view-calendar .gcal-selected-head h2{font-size:17px}
+}
