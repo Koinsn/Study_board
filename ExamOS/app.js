@@ -71,7 +71,7 @@ el('importFile').addEventListener('change',async e=>{const file=e.target.files?.
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
-window.ExamOS={get state(){return state},save,render,go,subjectOptions};
+window.ExamOS={get state(){return state},save,render,go,subjectOptions,applyCloudState(payload){if(payload&&typeof payload==='object'){state={...seed,...payload};render();}}};
 
 
 /* Global, delegated dialog dismissal: works for dynamically opened note/topic dialogs too. */
