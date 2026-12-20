@@ -1,4 +1,3 @@
-let NepaliDate=null;try{({NepaliDate}=await import("https://esm.sh/nepdate-core@1.0.0"))}catch(error){console.warn("Nepali date conversion is unavailable offline; timer and calendar events still work.",error)}
 const app=window.ExamOS;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -6,8 +5,8 @@ const localISO=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join("-
 const parseISO=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d,12)};
 const formatDuration=seconds=>{seconds=Math.max(0,Math.floor(seconds));return pad(Math.floor(seconds/60))+":"+pad(seconds%60)};
 let tick=null, calendarCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1), selectedDate=localISO(new Date()), logRange="day";
-const bsFor=d=>{try{return NepaliDate.fromGregorian({year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()}).short({order:"dmy",separator:"/",pad:false})}catch{return "BS unavailable"}};
-const bsLong=d=>{try{return NepaliDate.fromGregorian({year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()}).long({weekday:false})}catch{return "Nepali date unavailable"}};
+const bsFor=d=>{try{return new Intl.DateTimeFormat("en-u-ca-nepali",{day:"numeric",month:"short",year:"numeric"}).format(d)}catch{return "BS date"}};
+const bsLong=d=>{try{return new Intl.DateTimeFormat("en-u-ca-nepali",{day:"numeric",month:"long",year:"numeric"}).format(d)}catch{return "Nepali date"}};
 function refreshSubjects(){const opts=app.state.subjects.map(s=>'<option value="'+s.name.replace(/&/g,"&amp;")+'">'+s.name+'</option>').join("");$("focusSubject").innerHTML=opts;$("focusSubject").value=app.state.timer?.subject||app.state.subjects[0]?.name||"";$("defaultFocusLength").value=String(app.state.settings?.focusLength||3000);$("focusLength").value=String(app.state.settings?.focusLength||3000);$("focusTopicOptions").innerHTML=(window.ExamOSDesk?.topics||[]).map(t=>'<option value="'+t.title.replace(/"/g,"&quot;")+'"></option>').join("");}
 function elapsedMs(t){if(!t)return 0;return (t.elapsedMs||0)+(t.status==="running"?Math.max(0,Date.now()-t.startedAt):0)}
 function timerUI(){const t=app.state.timer;if(!t){$("timerRing").style.setProperty("--timer-progress","0%");$("timerDisplay").textContent=formatDuration(Number($("focusLength").value));$("timerState").textContent="READY";$("timerSubtext").textContent="FOCUS TIME";$("timerStart").hidden=false;$("timerPause").hidden=true;$("timerFinish").hidden=true;$("timerReset").hidden=true;$("timerMessage").textContent="Your actual study time is recorded when you finish.";return}
@@ -72,3 +71,5 @@ function stopRefresh(){if(refreshInterval)clearInterval(refreshInterval);refresh
 function tickRefresh(){refreshRemaining=Math.max(0,Math.ceil((refreshEnd-Date.now())/1000));refreshDisplay();if(refreshRemaining<=0){clearInterval(refreshInterval);refreshInterval=null;refreshPaused=true;$("refreshHint").textContent="Break complete. Take a breath, then return to your subject.";$("refreshStop").textContent="Done";try{if("vibrate"in navigator)navigator.vibrate([120,70,120])}catch{}}}
 document.querySelectorAll("[data-refresh-minutes]").forEach(b=>b.addEventListener("click",()=>{if(refreshInterval)clearInterval(refreshInterval);const mins=Number(b.dataset.refreshMinutes);refreshRemaining=mins*60;refreshEnd=Date.now()+refreshRemaining*1000;refreshPaused=false;$("refreshHint").textContent=refreshTips[mins];$("refreshTimer").hidden=false;$("refreshStop").textContent="End break";document.querySelectorAll("[data-refresh-minutes]").forEach(x=>x.disabled=true);refreshDisplay();refreshInterval=setInterval(tickRefresh,250)}));
 $("refreshStop").addEventListener("click",stopRefresh);
+
+$("returnToFocus")?.addEventListener("click",()=>app.go("home"));
