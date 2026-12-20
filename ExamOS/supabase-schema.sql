@@ -46,3 +46,20 @@ grant select, insert, update, delete
   on public.examos_sync_records to authenticated;
 
 -- No anon/public access is granted. All rows require an authenticated user.
+
+
+-- Enable Supabase Realtime so changes from the other device arrive immediately.
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'examos_sync_records'
+  ) then
+    alter publication supabase_realtime
+      add table public.examos_sync_records;
+  end if;
+end
+$$;
