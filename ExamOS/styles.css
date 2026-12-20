@@ -282,3 +282,97 @@ body[data-theme="dark"] #view-calendar .gcal-selected-top{
     z-index:60;
   }
 }
+
+/* Unified sticky calendar card: controls, selected date and its events stay together. */
+#view-calendar .gcal-selected-top{
+  position:sticky;
+  top:0;
+  z-index:60;
+  display:grid;
+  gap:10px;
+  padding:12px 16px 13px;
+  margin:0 0 14px;
+  background:var(--panel,#fff);
+  border:1px solid var(--line,#e1e4ea);
+  border-radius:13px;
+  box-shadow:0 7px 20px #18233a14;
+}
+#view-calendar .gcal-selected-top .gcal-toolbar{
+  position:relative;
+  top:auto;
+  z-index:auto;
+  min-height:38px;
+  margin:0;
+  padding:0 0 9px;
+  background:transparent;
+  box-shadow:none;
+  border-bottom:1px solid var(--line,#e8ecf3);
+}
+#view-calendar .gcal-selected-top .gcal-toolbar-left,
+#view-calendar .gcal-selected-top .gcal-toolbar-right{min-width:0}
+#view-calendar .gcal-selected-top .gcal-toolbar-left h1{
+  font-size:18px;
+  margin-left:5px;
+}
+#view-calendar .gcal-selected-head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:12px;
+  row-gap:2px;
+}
+#view-calendar .gcal-selected-head .eyebrow,
+#view-calendar .gcal-selected-head h2,
+#view-calendar .gcal-selected-head p{grid-column:1}
+#view-calendar .gcal-selected-head h2{margin:1px 0;font-size:15px}
+#view-calendar .gcal-selected-head p{margin:0;font-size:10px}
+#view-calendar .gcal-selected-head .gcal-add-small{
+  grid-column:2;
+  grid-row:1/4;
+  white-space:nowrap;
+}
+#view-calendar .gcal-selected-top .gcal-day-events{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:7px;
+  margin:0;
+  max-height:155px;
+  overflow-y:auto;
+  padding:2px 3px 2px 0;
+  overscroll-behavior:contain;
+}
+#view-calendar .gcal-selected-top .gcal-event-detail{
+  min-width:0;
+  padding:8px 9px;
+  border:1px solid var(--line,#eceef2);
+  border-radius:8px;
+  background:var(--bg,#f7f8fb);
+}
+#view-calendar .gcal-selected-top .gcal-empty{
+  padding:8px 4px;
+  text-align:left;
+}
+body[data-theme="dark"] #view-calendar .gcal-selected-top{
+  background:#1c2637;
+  border-color:#30394a;
+  box-shadow:0 7px 20px #0006;
+}
+body[data-theme="dark"] #view-calendar .gcal-selected-top .gcal-event-detail{
+  background:#172131;
+  border-color:#354258;
+}
+@media(max-width:760px){
+  #view-calendar .gcal-selected-top{top:0;padding:10px 11px;gap:8px}
+  #view-calendar .gcal-selected-top .gcal-toolbar{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:7px;
+  }
+  #view-calendar .gcal-selected-top .gcal-toolbar-left{width:100%;gap:4px}
+  #view-calendar .gcal-selected-top .gcal-toolbar-left h1{font-size:15px}
+  #view-calendar .gcal-selected-top .gcal-toolbar-right{width:100%;justify-content:space-between}
+  #view-calendar .gcal-selected-top .gcal-day-events{
+    grid-template-columns:1fr;
+    max-height:130px;
+  }
+}
