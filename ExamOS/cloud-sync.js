@@ -96,6 +96,7 @@ function watchFocusSession(){
  fetchFocusSession();flushPendingFocus();
 }
 window.ExamOSCloud={publishFocusSession,getFocusSession,isConnected:()=>!!user};
+window.addEventListener('online',()=>{if(user){flushPendingFocus();fetchFocusSession()}});
 
 function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key)}
 function showAuth(){
