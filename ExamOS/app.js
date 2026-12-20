@@ -28,6 +28,7 @@ function render(){
   renderToday();renderTasks();renderSubjects();renderWeek();
 }
 function renderToday(){
+ if(!el('todayBlocks'))return;
  const blocks=state.blocks.filter(b=>Number(b.day)===new Date().getDay()).sort((a,b)=>a.time.localeCompare(b.time));
  el('todayBlocks').innerHTML=blocks.length?blocks.map(b=>'<div class="study-block"><span class="block-time">'+timeLabel(b.time)+'</span><span class="block-name">'+esc(b.subject)+'</span><span class="block-duration">'+b.duration+' min</span></div>').join(''):'<div class="empty-state">Nothing scheduled yet. Add a study block when you know your plan.</div>';
 }
@@ -44,6 +45,7 @@ function renderSubjects(){
  const opts=subjectOptions();el('taskSubject').innerHTML='<option value="">No subject</option>'+opts;el('blockSubject').innerHTML=opts;el('sessionSubject').innerHTML=opts;
 }
 function renderWeek(){
+ if(!el('weekStrip')||!el('weekGrid'))return;
  const today=new Date().getDay();
  el('weekStrip').innerHTML=DAYS.map((d,i)=>'<div class="day-chip '+(i===today?'today':'')+'"><b>'+d+'</b><small>'+(i===today?'Today':'')+'</small></div>').join('');
  el('weekGrid').innerHTML=DAYS.map((d,i)=>{const items=state.blocks.filter(b=>Number(b.day)===i).sort((a,b)=>a.time.localeCompare(b.time));return '<div class="day-column"><h3>'+d+'</h3>'+(items.length?items.map(b=>'<div class="study-block"><span class="block-time">'+timeLabel(b.time)+'</span><span class="block-name">'+esc(b.subject)+'</span><span class="block-duration">'+b.duration+' min</span><button class="remove-block" data-remove-block="'+b.id+'" aria-label="Remove block">×</button></div>').join(''):'<div class="day-empty">—</div>')+'</div>'}).join('');
