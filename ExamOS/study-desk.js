@@ -6,7 +6,7 @@ let editingPersonalNoteId=null;
 const topicSeed=[];
 let topics=readTopics();
 let editingNoteId=null;
-window.ExamOSDesk={get topics(){return topics}};
+window.ExamOSDesk={get topics(){return topics},get personalNotes(){return personalNotes},get editingPersonalNoteId(){return editingPersonalNoteId},replacePersonalNotes(list){personalNotes=Array.isArray(list)?list:[];renderPersonalNotes()},openPersonalNote};
 function readPersonalNotes(){try{const v=JSON.parse(localStorage.getItem(NOTES_KEY));return Array.isArray(v)?v:[]}catch{return []}}
 function savePersonalNotes(){localStorage.setItem(NOTES_KEY,JSON.stringify(personalNotes));renderPersonalNotes()}
 function renderPersonalNotes(){
