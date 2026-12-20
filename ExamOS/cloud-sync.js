@@ -4,7 +4,7 @@ const SUPABASE_URL='https://fqlzockpatvxnqciquae.supabase.co';
 const SUPABASE_KEY='sb_publishable_ghrTT5m0dFCzXXSx0Qi0HA_R0R6FrdH';
 const KEYS=['examos-study-v1','examos-topics-v1','examos-notes-v1','examos-beta-lab-v1'];
 const $=id=>document.getElementById(id);
-let client=null,user=null,channel=null,suppress=false,pushTimer=null,syncing=false,authBusy=false;
+let client=null,user=null,suppress=false,pushTimer=null,syncing=false,authBusy=false;
 const rawSet=Storage.prototype.setItem,rawRemove=Storage.prototype.removeItem;
 const dirtyKey=key=>'examos-cloud-dirty:'+key;
 function isDirty(key){return localStorage.getItem(dirtyKey(key))==='1'}
@@ -44,7 +44,7 @@ async function pushPending(){
 }
 async function pullAndPushFirstSync(){
  if(syncing||!user)return;
- if(!navigator.onLine){status('You are offline. ExamOS is using this device; changes will sync when internet returns.','');listen();return}
+ if(!navigator.onLine){status('You are offline. ExamOS is using this device; changes will sync when internet returns.','');return}
  syncing=true;status('Checking your cloud records…','busy');
  try{
   const {data,error}=await client.from('examos_sync_records').select('record_key,payload').eq('user_id',user.id);
@@ -57,20 +57,11 @@ async function pullAndPushFirstSync(){
    else{const payload=localPayload(key);if(payload!==null)writes.push({user_id:user.id,record_key:key,payload,updated_at:new Date().toISOString()});}
   }
   if(writes.length){const result=await client.from('examos_sync_records').upsert(writes,{onConflict:'user_id,record_key'});if(result.error)throw result.error;for(const row of writes)clearDirty(row.record_key)}
-  applyInMemory();listen();status('Connected. Your changes sync automatically when internet is available.','ok');
+  applyInMemory();status('Synced on app open. Refresh the page whenever you want to sync again.','ok');
  }catch(e){console.error('ExamOS initial cloud sync failed',e);status('Cloud unavailable. Your study data remains saved on this device and will retry.','error')}
  finally{syncing=false}
 }
 function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key);if(!user||!navigator.onLine)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushPending(),700)}
-function listen(){
- if(!user)return;if(channel)client.removeChannel(channel);
- channel=client.channel('examos-sync-'+user.id)
- .on('postgres_changes',{event:'*',schema:'public',table:'examos_sync_records',filter:'user_id=eq.'+user.id},payload=>{
-  const row=payload.new;if(!row||!KEYS.includes(row.record_key)||isDirty(row.record_key))return;
-  if(JSON.stringify(localPayload(row.record_key))===JSON.stringify(row.payload))return;
-  setLocal(row.record_key,row.payload);applyInMemory();status('Updated from your other device.','ok');
- }).subscribe();
-}
 function showAuth(){
  const box=$('syncAuthBox');if(!box)return;
  box.innerHTML=user?'<div class="sync-account"><span>Connected as <b>'+escapeHtml(user.user_metadata?.username||user.email?.split('@')[0]||'ExamOS user')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncUsername">Username</label><input id="syncUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"><label class="sync-email-label" for="syncPassword">Password</label><input id="syncPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="syncCreateBtn">Create account</button><button type="button" class="secondary-btn" id="syncLoginBtn">Sign in</button></div><small>No email address is needed. Use the same private username and password on your PC and phone. Keep your password private.</small>';
@@ -88,7 +79,7 @@ async function authenticate(mode){
  }catch(e){console.error('ExamOS account authentication failed',e);status(e.message||'Could not authenticate. Check username and password.','error')}
  finally{authBusy=false;if($('syncCreateBtn'))$('syncCreateBtn').disabled=false;if($('syncLoginBtn'))$('syncLoginBtn').disabled=false}
 }
-async function signOut(){await client.auth.signOut();user=null;if(channel){client.removeChannel(channel);channel=null}showAuth();status('Signed out. This device keeps its local copy.')}
+async function signOut(){await client.auth.signOut();user=null;showAuth();status('Signed out. This device keeps its local copy.')}
 async function start(){
  if(!window.supabase?.createClient){status('Cloud library did not load. Check your internet connection.','error');return}
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -98,7 +89,7 @@ async function start(){
  client.auth.onAuthStateChange((event,session)=>{
   const next=session?.user||null;
   if(next&&(!user||next.id!==user.id)){user=next;showAuth();queueMicrotask(()=>pullAndPushFirstSync())}
-  else if(!next&&user){user=null;if(channel)client.removeChannel(channel);channel=null;showAuth();status('Signed out. Your local data remains on this device.')}
+  else if(!next&&user){user=null;showAuth();status('Signed out. Your local data remains on this device.')}
  });
  const original=Storage.prototype.setItem;
  Storage.prototype.setItem=function(key,value){const result=original.call(this,key,value);if(this===localStorage)schedulePush(String(key));return result};
