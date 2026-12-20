@@ -22,6 +22,7 @@
         <button class="nav-item active" data-view="home"><span>◫</span> Overview</button>
         <button class="nav-item" data-view="calendar"><span>▦</span> Calendar</button>
         <button class="nav-item" data-view="logs"><span>◷</span> Study log</button>
+        <button class="nav-item" data-view="refresh"><span>✦</span> Refresh</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sync-note"><span class="status-dot"></span><span><b>Saved on this device</b><small id="syncStatus">Cloud sync not connected</small></span></div>
@@ -48,12 +49,6 @@
         </section>
         <section class="focus-panel"><div class="focus-copy"><div class="eyebrow">YOUR NEXT STUDY SESSION</div><h2>Know exactly what to read next.</h2><p>Choose a topic, study it, then record what you understood and what needs another look.</p><div class="focus-stats"><span id="topicProgress">No topics added</span><span><b id="revisionCount">0</b> to revise</span></div><div class="progress-track"><span id="topicProgressBar"></span></div></div><div class="next-topic-wrap"><div class="next-label">UP NEXT</div><div id="nextTopicCard"></div></div><button class="add-topic-quick" data-open="topicModal">＋ Add syllabus topic</button></section>
         <div class="simple-stats"><span><b id="activeCount">8</b> priority subjects</span><span><b>24</b> credits</span><span><b id="weekHours">0m</b> studied this week</span></div>
-        <section class="refresh-corner panel">
-          <div class="refresh-heading"><div><div class="eyebrow">A LITTLE RESET</div><h2>Feeling stuck? Take a breather.</h2></div><span class="refresh-leaf">✦</span></div>
-          <div class="refresh-content"><div class="daily-thought"><span class="thought-label">TODAY'S THOUGHT</span><p id="dailyProverb">Little by little, a little becomes a lot.</p><small id="dailyProverbType">A simple proverb</small></div>
-            <div class="refresh-actions"><span class="refresh-label">QUICK REFRESH</span><div class="refresh-buttons"><button class="secondary-btn" data-refresh-minutes="2">2-min reset</button><button class="secondary-btn" data-refresh-minutes="5">5-min refresh</button></div><div class="refresh-timer" id="refreshTimer" hidden><strong id="refreshCountdown">02:00</strong><span id="refreshHint">Rest your eyes and breathe slowly.</span><button class="quiet-btn" id="refreshStop">End break</button></div></div>
-          </div>
-        </section>
         <section class="panel dashboard-calendar"><div class="panel-heading"><div><div class="eyebrow">TODAY</div><h2>Today's calendar</h2></div><button class="text-btn" data-view="calendar">Open calendar ↗</button></div><div id="dashboardEvents" class="event-list"><div class="empty-state">Your events for today will appear here.</div></div></section>
 
       </section>
@@ -61,6 +56,23 @@
       <section class="view" id="view-calendar">
         <div class="page-heading"><div><div class="eyebrow">PLAN YOUR DAYS</div><h1>Calendar</h1><p class="muted">English dates first, Nepali Bikram Sambat dates alongside.</p></div><button class="primary-btn" id="addCalendarEvent">＋ Add event</button></div>
         <div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-head"><button class="secondary-btn" id="calendarPrev">‹</button><div><h2 id="calendarMonthTitle"></h2><p id="calendarBsMonth" class="muted"></p></div><button class="secondary-btn" id="calendarNext">›</button><button class="text-btn" id="calendarToday">Today</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="calendar-grid" id="calendarGrid"></div></section><aside class="panel day-detail"><div class="eyebrow">SELECTED DAY</div><h2 id="selectedDateTitle">Today</h2><p id="selectedBsDate" class="muted"></p><button class="primary-btn" id="addDayEvent">＋ Add event</button><div id="selectedDayEvents" class="event-list"></div></aside></div>
+      </section>
+
+      <section class="view" id="view-refresh">
+        <div class="page-heading"><div><div class="eyebrow">TAKE A BREATHER</div><h1>Refresh</h1><p class="muted">A small reset when long study sessions make your mind tired.</p></div></div>
+                <section class="refresh-corner panel refresh-page-card">
+          <div class="refresh-heading"><div><div class="eyebrow">A LITTLE RESET</div><h2>Feeling stuck? Take a breather.</h2></div><span class="refresh-leaf">✦</span></div>
+          <div class="refresh-content"><div class="daily-thought"><span class="thought-label">TODAY'S THOUGHT</span><p id="dailyProverb">Little by little, a little becomes a lot.</p><small id="dailyProverbType">A simple proverb</small></div>
+            <div class="refresh-actions"><span class="refresh-label">QUICK REFRESH</span><div class="refresh-buttons"><button class="secondary-btn" data-refresh-minutes="2">2-min reset</button><button class="secondary-btn" data-refresh-minutes="5">5-min refresh</button></div><div class="refresh-timer" id="refreshTimer" hidden><strong id="refreshCountdown">02:00</strong><span id="refreshHint">Rest your eyes and breathe slowly.</span><button class="quiet-btn" id="refreshStop">End break</button></div></div>
+          </div>
+        </section>
+
+        <div class="refresh-ideas-grid">
+          <article class="panel refresh-idea"><span>👀</span><h3>Rest your eyes</h3><p>Look at something far away for 20 seconds. Blink slowly and relax your eyes.</p></article>
+          <article class="panel refresh-idea"><span>🧍</span><h3>Move a little</h3><p>Stand up, stretch your shoulders and back, or walk around for a few minutes.</p></article>
+          <article class="panel refresh-idea"><span>💧</span><h3>Hydrate</h3><p>Drink some water and take a few slow breaths before returning to your work.</p></article>
+        </div>
+        <button class="primary-btn" id="returnToFocus">← Back to my study</button>
       </section>
 
       <section class="view" id="view-logs">
@@ -110,6 +122,6 @@
   <dialog class="modal" id="studyModal"><form id="studyForm"><div class="modal-head"><div><div class="eyebrow">STUDY SESSION</div><h2>What did you study?</h2></div><button type="button" class="close-btn" data-close="studyModal">×</button></div><label>Subject<select id="studySubject" required></select></label><label>Topic<input id="studyTopic" required></label><label>Study duration<select id="studyDuration"><option value="25">25 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label><label>How well did you understand it?<select id="studyConfidence"><option value="high">I understand it</option><option value="medium" selected>Mostly understood</option><option value="low">Need to revise</option></select></label><label>What did you read / where did you stop? <input id="studyNote" maxlength="180" placeholder="Optional short note"></label><button class="primary-btn modal-submit">Finish session</button></form></dialog>
   <dialog class="modal help-modal" id="helpModal"><div class="modal-head"><div><div class="eyebrow">A SIMPLE STUDY ROUTINE</div><h2>How to use ExamOS</h2></div><button type="button" class="close-btn" data-close="helpModal">×</button></div><ol class="help-steps"><li><b>Add your syllabus topics</b><span>Open Reading list, choose a subject, and add one chapter or topic at a time from your confirmed syllabus.</span></li><li><b>Start with “Up next”</b><span>On Overview, press Start studying. ExamOS opens that topic and starts it as In progress.</span></li><li><b>Study, then record honestly</b><span>Choose how well you understood it. “Need to revise” sends it back into your revision queue.</span></li><li><b>Check the Reading list</b><span>Use the status beside a topic to update it, or remove a topic you added by mistake.</span></li><li><b>Keep your data safe</b><span>Use Export backup regularly. Import backup restores your saved progress on this device.</span></li></ol><p class="help-tip">You do not need to fill every section. Start with the Reading list and a study session.</p></dialog>
   <dialog class="modal" id="eventModal"><form id="eventForm"><div class="modal-head"><div><div class="eyebrow">PLAN THIS DAY</div><h2>Add calendar event</h2></div><button type="button" class="close-btn" id="closeEventModal">×</button></div><label>Event title<input id="eventTitle" maxlength="100" placeholder="e.g. Structural Analysis revision" required></label><div class="form-row"><label>Type<select id="eventType"><option>Study plan</option><option>Exam reminder</option><option>Personal</option><option>Deadline</option></select></label><label>Time<input id="eventTime" type="time"></label></div><label>Note (optional)<input id="eventNote" maxlength="180" placeholder="What should you remember?"></label><button class="primary-btn modal-submit">Save event</button></form></dialog>
-  <script src="./app.js"></script><script src="./study-desk.js"></script><script type="module" src="./focus-calendar.js"></script>
+  <script src="./app.js"></script><script src="./study-desk.js"></script><script src="./focus-calendar.js"></script>
 </body>
 </html>
