@@ -49,7 +49,7 @@ async function pushKey(key){
  if(error){console.error('ExamOS cloud save failed',error);status('Cloud save failed. Your changes remain on this device. '+error.message,'error')}
  else status('All changes synced.','ok');
 }
-function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key);if(!user||!navigator.onLine)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushKey(key),500)}
+function schedulePush(key){if(suppress||!KEYS.includes(key))return;markDirty(key);if(!user||!navigator.onLine)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushPending(),500)}
 async function pushPending(){if(!user||!navigator.onLine)return;for(const key of KEYS)if(isDirty(key))await pushKey(key)}
 function listen(){
  if(channel)client.removeChannel(channel);
