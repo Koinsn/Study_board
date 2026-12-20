@@ -54,34 +54,37 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-topic-status]');if(s){const t=topics.find(x=>x.id===s.dataset.topicStatus);if(t){t.status=s.value;saveTopics()}}});
 function savePersonalNote(event){
  if(event)event.preventDefault();
- const form=topicEl('noteForm');
- if(!form||!form.reportValidity())return;
- const title=topicEl('noteTitle').value.trim();
- const subject=topicEl('noteSubject').value||'';
- const content=topicEl('noteContent').value.trim();
- if(!title||!content){alert('Please enter both a note title and note content.');return;}
+ const titleField=topicEl('noteTitle');
+ const subjectField=topicEl('noteSubject');
+ const contentField=topicEl('noteContent');
+ const title=titleField?.value.trim()||'';
+ const subject=subjectField?.value||'';
+ const content=contentField?.value.trim()||'';
+ if(!title){alert('Please enter a note title.');titleField?.focus();return;}
+ if(!content){alert('Please enter your note content.');contentField?.focus();return;}
  const now=todayISO();
+ const id=editingPersonalNoteId||('note-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
+ const next=personalNotes.filter(n=>n.id!==id);
+ next.push({id,title,subject,content,created:personalNotes.find(n=>n.id===id)?.created||now,updated:now});
  try{
-  const next=personalNotes.slice();
-  const existing=editingPersonalNoteId?next.find(x=>x.id===editingPersonalNoteId):null;
-  if(existing)Object.assign(existing,{title,subject,content,updated:now});
-  else next.push({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'note-'+Date.now(),title,subject,content,created:now,updated:now});
-  localStorage.setItem(NOTES_KEY,JSON.stringify(next));
-  const verified=JSON.parse(localStorage.getItem(NOTES_KEY)||'null');
-  const saved=Array.isArray(verified)&&verified.find(x=>x.title===title&&x.content===content);
-  if(!saved)throw new Error('Browser storage verification failed.');
-  personalNotes=verified;
+  const serialized=JSON.stringify(next);
+  localStorage.setItem(NOTES_KEY,serialized);
+  const check=JSON.parse(localStorage.getItem(NOTES_KEY)||'[]');
+  if(!Array.isArray(check)||!check.some(n=>n.id===id))throw new Error('The browser did not confirm the saved note.');
+  personalNotes=check;
   editingPersonalNoteId=null;
   renderPersonalNotes();
+  titleField.value='';
+  if(subjectField)subjectField.value='';
+  contentField.value='';
   const dialog=topicEl('noteModal');
   if(dialog?.open)dialog.close();
-  form.reset();
  }catch(error){
   console.error('ExamOS note save failed:',error);
-  alert('Could not save note: '+error.message);
+  alert('Note could not be saved. Browser storage may be blocked or full. '+error.message);
  }
 }
-topicEl('noteForm')?.addEventListener('submit',savePersonalNote);
+topicEl('saveNoteBtn')?.addEventListener('click',savePersonalNote);
 
 topicEl('noteModal')?.querySelectorAll('[data-close="noteModal"]').forEach(b=>b.addEventListener('click',()=>topicEl('noteModal').close()));
 topicEl('noteModal')?.addEventListener('click',e=>{if(e.target===topicEl('noteModal'))topicEl('noteModal').close()});
