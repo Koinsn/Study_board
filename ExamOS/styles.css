@@ -630,3 +630,27 @@ body[data-theme="dark"] .timer-ring strong,body[data-theme="dark"].focus-active 
 
 /* Simple focus clocks: no animated progress ring. */
 .timer-ring{width:auto;height:auto;min-width:104px;min-height:0;flex:none;border-radius:0;display:block;background:none;position:static;text-align:left}.timer-ring:before{display:none}.timer-ring>div{position:static;text-align:left}.timer-ring strong{font:800 27px Manrope;letter-spacing:-1px}.timer-ring small{display:block;margin-top:3px}.continuous-panel{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:22px;padding:18px 22px;margin:0 0 16px}.continuous-copy h2{font-size:16px;margin:5px 0}.continuous-copy p{margin:4px 0 0}.continuous-clock{text-align:center;min-width:145px}.continuous-clock strong{display:block;font:800 27px Manrope;letter-spacing:-1px;font-variant-numeric:tabular-nums}.continuous-clock small{font-size:8px;letter-spacing:1px;color:#929bad}.continuous-actions{display:flex;justify-content:center;min-width:110px}.continuous-actions button{min-width:105px}.continuous-panel.is-running{border-color:#8c80e8}.timer-main[hidden]{display:none!important}@media(max-width:720px){.continuous-panel{grid-template-columns:1fr;justify-items:center;text-align:center;gap:12px}.continuous-copy{order:1}.continuous-clock{order:2}.continuous-actions{order:3}}
+
+
+
+/* StudyOS requested clock and study-log presentation: static, compact, centered. */
+body.focus-active .timer-ring,
+body.focus-active .timer-ring:before,
+body.focus-active .timer-ring>div{animation:none!important;transition:none!important;will-change:auto!important}
+body.focus-active .timer-ring{width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important}
+body.focus-active .timer-ring:before{display:none!important;content:none!important}
+body.focus-active .timer-main{justify-content:center!important;flex-direction:row!important;align-items:center!important;gap:22px!important}
+body.focus-active .timer-actions{flex-basis:auto!important;width:auto!important}
+.continuous-panel{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:13px!important;padding:24px!important}
+.continuous-copy{order:0!important}
+.continuous-clock{order:0!important;min-width:0!important;width:100%!important;text-align:center!important}
+.continuous-clock strong{font-size:clamp(30px,4vw,42px)!important;letter-spacing:-1.5px!important;font-variant-numeric:tabular-nums}
+.continuous-actions{order:0!important;justify-content:center!important}
+.log-entry{display:block!important;padding:11px 14px!important}
+.log-entry-line{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:nowrap}
+.log-entry-line time{flex:none;color:#8993a4;font-size:11px;font-weight:650}
+.log-entry-line>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.log-entry-times{flex:none;color:#8993a4;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.log-entry-line .log-duration{margin-left:auto;flex:none;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
+.log-entry-line .log-delete-btn{flex:none;width:25px;height:25px;font-size:18px;line-height:1}
+@media(max-width:600px){.log-entry-line{gap:6px}.log-entry-line time,.log-entry-times{font-size:10px}.log-entry-line>b{font-size:11px}.log-entry-line .log-duration{font-size:10px}}
