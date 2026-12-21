@@ -8,7 +8,8 @@ const FOCUS_KEY='examos-focus-session-v1';
 const APP_STATE_ID='00000000-0000-4000-8000-000000000001';
 const BETA_STATE_ID='00000000-0000-4000-8000-000000000002';
 const $=id=>document.getElementById(id);
-let client=null,user=null,syncing=false,authBusy=false;
+let client=null,user=null,syncing=false,authBusy=false,syncChannel=null,deviceId=localStorage.getItem('examos-device-id')||crypto.randomUUID();
+localStorage.setItem('examos-device-id',deviceId);
 const status=(message,kind='')=>{const p=$('accountSyncText'),b=$('syncStatusLabel'),d=$('syncStatusDot');if(p)p.textContent=message;if(b)b.textContent=kind==='ok'?'Cloud sync ready':kind==='busy'?'Syncing…':kind==='error'?'Sync needs attention':user?'Signed in · manual sync only':'Not signed in';if(d)d.dataset.state=kind||'local';const side=$('syncStatus');if(side)side.textContent=user?'Manual sync · no background transfers':'Cloud sync not connected'};
 function local(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}}
 function saveLocal(key,value){localStorage.setItem(key,JSON.stringify(value))}
@@ -42,10 +43,10 @@ async function syncAppAndBeta(){
  ]);
 }
 async function syncCollection({table,key,to,from}){let rows=ensureIds(local(key,[]));saveLocal(key,rows);await upsert(table,rows.map(to));const remote=await fetchRows(table);const merged=mergeRows(rows,remote.map(from));saveLocal(key,merged);return merged}
-async function syncAll(){
+async function syncAll({broadcast=true,quiet=false}={}){
  if(syncing)return;if(!user){status('Sign in before syncing.','error');return}
  if(!navigator.onLine){status('You are offline. Your local data is safe; connect and press Sync now.','error');return}
- syncing=true;const b=$('syncNowBtn');if(b)b.disabled=true;status('Syncing your records…','busy');
+ syncing=true;const b=$('syncNowBtn');if(b)b.disabled=true;if(!quiet)status('Syncing your records…','busy');
  try{
   await syncAppAndBeta();
   await syncCollection({table:'examos_topics',key:'examos-topics-v1',to:toTopic,from:fromTopic});
@@ -63,19 +64,29 @@ async function syncAll(){
   const {data:focus,error:focusError}=await client.from('examos_focus_sessions').select('payload').eq('user_id',user.id).maybeSingle();if(focusError)throw focusError;
   if(focus?.payload){const p=focus.payload,cur=appState().timer;if(!cur||!cur.updatedAt||Number(p.updatedAt||0)>Number(cur.updatedAt||0)){const s=appState();if(p.status==='running'||p.status==='paused'){s.timer={sessionId:p.sessionId,status:p.status,startedAt:p.startedAt||null,elapsedMs:Number(p.elapsedMs)||0,targetSeconds:p.targetSeconds,subject:p.subject||'',topic:p.topic||'',updatedAt:p.updatedAt}}else if(p.status==='finished'||p.status==='discarded'){if(p.session&&!s.sessions.some(x=>x.id===p.sessionId))s.sessions.push(p.session);if(!cur||cur.sessionId===p.sessionId)s.timer=null}s.updatedAt=Date.now();saveLocal('examos-study-v1',s)}}
   window.ExamOS?.applyCloudState?.(appState());window.ExamOSDesk?.applyCloudData?.({topics:local('examos-topics-v1',[]),notes:local('examos-notes-v1',[])});window.ExamOSFocus?.refresh?.();window.dispatchEvent(new CustomEvent('examos:cloud-updated'));
-  status('Sync complete. Your devices are still independent; nothing will sync again until you press Sync now.','ok');
- }catch(e){console.error('StudyOS manual sync failed',e);status('Sync failed: '+(e.message||'Please retry. Your local data has not been cleared.'),'error')}
+  if(broadcast&&syncChannel){const sent=await syncChannel.send({type:'broadcast',event:'sync-complete',payload:{deviceId,at:Date.now()}});if(sent==='error')console.warn('Could not notify other signed-in devices');}
+  if(!quiet)status('Sync complete.','ok');
+ }catch(e){console.error('StudyOS sync failed',e);status('Sync failed: '+(e.message||'Please retry. Your local data has not been cleared.'),'error')}
  finally{syncing=false;if(b)b.disabled=false}
+}
+function watchOtherDevices(){
+ if(syncChannel){client.removeChannel(syncChannel);syncChannel=null}
+ if(!user)return;
+ syncChannel=client.channel('examos-sync-'+user.id);
+ syncChannel.on('broadcast',{event:'sync-complete'},({payload})=>{
+  if(!payload||payload.deviceId===deviceId)return;
+  if(!syncing&&navigator.onLine)syncAll({broadcast:false,quiet:true});
+ }).subscribe((state)=>{if(state==='SUBSCRIBED')console.info('StudyOS cross-device sync notifications connected')});
 }
 function showAuth(){const box=$('syncAuthBox');if(!box)return;box.innerHTML=user?'<div class="sync-account"><span>Connected as <b>'+esc(user.user_metadata?.username||user.email?.split('@')[0]||'StudyOS user')+'</b></span><button type="button" class="secondary-btn" id="syncSignOutBtn">Sign out</button></div>':'<label class="sync-email-label" for="syncUsername">Username</label><input id="syncUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose a username"><label class="sync-email-label" for="syncPassword">Password</label><input id="syncPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="syncCreateBtn">Create account</button><button type="button" class="secondary-btn" id="syncLoginBtn">Sign in</button></div><small>Use the same private username and password on your PC and phone. Keep your password private.</small>';
  $('syncCreateBtn')?.addEventListener('click',()=>authenticate('create'));$('syncLoginBtn')?.addEventListener('click',()=>authenticate('login'));$('syncSignOutBtn')?.addEventListener('click',signOut)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function credentials(){const username=$('syncUsername')?.value.trim().toLowerCase(),password=$('syncPassword')?.value||'';if(!username||!/^[a-z0-9][a-z0-9_-]{2,23}$/.test(username)){status('Username must be 3–24 characters: letters, numbers, _ or -; start with a letter or number.','error');return null}if(password.length<8){status('Use a password with at least 8 characters.','error');return null}return {username,password,email:username+'@accounts.examos.invalid'}}
-async function authenticate(mode){if(authBusy)return;const input=credentials();if(!input)return;authBusy=true;status(mode==='create'?'Creating your private account…':'Signing in…','busy');try{if(mode==='create'){const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});if(error)throw error;if(!data.session)throw new Error('Supabase still requires email confirmation. Check Authentication settings.');user=data.user}else{const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});if(error)throw error;user=data.user}showAuth();status('Signed in. Press Sync now to transfer data.')}catch(e){console.error(e);status(e.message||'Authentication failed.','error')}finally{authBusy=false}}
-async function signOut(){await client.auth.signOut();user=null;showAuth();status('Signed out. Your local copy remains on this device.')}
+async function authenticate(mode){if(authBusy)return;const input=credentials();if(!input)return;authBusy=true;status(mode==='create'?'Creating your private account…':'Signing in…','busy');try{if(mode==='create'){const {data,error}=await client.auth.signUp({email:input.email,password:input.password,options:{data:{username:input.username}}});if(error)throw error;if(!data.session)throw new Error('Supabase still requires email confirmation. Check Authentication settings.');user=data.user;watchOtherDevices();showAuth();syncAll({quiet:true})}else{const {data,error}=await client.auth.signInWithPassword({email:input.email,password:input.password});if(error)throw error;user=data.user;watchOtherDevices()}showAuth();syncAll({quiet:true})}catch(e){console.error(e);status(e.message||'Authentication failed.','error')}finally{authBusy=false}}
+async function signOut(){if(syncChannel){await client.removeChannel(syncChannel);syncChannel=null}await client.auth.signOut();user=null;showAuth();status('You are signed out. Sign in to sync your devices. Your local copy remains on this device.','error')}
 function publishFocusSession(payload){saveLocal(FOCUS_KEY,payload);status('Focus state saved locally. Press Sync now to share it.');return Promise.resolve(false)}
 function getFocusSession(){return Promise.resolve(null)}
 window.ExamOSCloud={publishFocusSession,getFocusSession,isConnected:()=>!!user,manualSync:syncAll};
-async function start(){if(!window.supabase?.createClient){status('Cloud library did not load. Check your internet connection.','error');return}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const {data:{session},error}=await client.auth.getSession();if(error)console.error(error);user=session?.user||null;showAuth();status(user?'Signed in. Press Sync now to transfer data.':'Create a username and password, then use them on your other device.')}
+async function start(){if(!window.supabase?.createClient){status('Cloud library did not load. Check your internet connection.','error');return}client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});const {data:{session},error}=await client.auth.getSession();if(error)console.error(error);user=session?.user||null;showAuth();if(user){watchOtherDevices();await syncAll({quiet:true})}else status('You are signed out. Sign in to sync your devices. Your local data remains on this device.','error');client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;if(syncChannel){client.removeChannel(syncChannel);syncChannel=null}showAuth();status('You are signed out. Sign in to sync your devices.','error')}else if(event==='SIGNED_IN'&&session?.user){user=session.user;showAuth();watchOtherDevices();syncAll({quiet:true})}})}
 document.addEventListener('DOMContentLoaded',()=>{const box=$('syncAuthBox');if(box)box.innerHTML='<p>Loading secure sign-in…</p>';$('syncNowBtn')?.addEventListener('click',syncAll);start().catch(e=>{console.error(e);status('Cloud sync could not start: '+e.message,'error')})});
 })();
