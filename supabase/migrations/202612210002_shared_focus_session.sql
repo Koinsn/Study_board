@@ -41,11 +41,11 @@ begin
   end if;
 
   if p_action = 'started' then
-    insert into public.examos_focus_sessions(user_id, payload, updated_at)
+    insert into public.examos_focus_sessions as current_focus(user_id, payload, updated_at)
     values (v_user_id, p_payload, now())
     on conflict (user_id) do update
       set payload = excluded.payload, updated_at = now()
-      where coalesce(public.examos_focus_sessions.payload->>'status', 'finished')
+      where coalesce(current_focus.payload->>'status', 'finished')
         not in ('running', 'paused')
     returning payload into v_saved;
   elsif p_action in ('paused', 'resumed', 'finished', 'discarded') then
