@@ -654,3 +654,34 @@ body.focus-active .timer-actions{flex-basis:auto!important;width:auto!important}
 .log-entry-line .log-duration{margin-left:auto;flex:none;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
 .log-entry-line .log-delete-btn{flex:none;width:25px;height:25px;font-size:18px;line-height:1}
 @media(max-width:600px){.log-entry-line{gap:6px}.log-entry-line time,.log-entry-times{font-size:10px}.log-entry-line>b{font-size:11px}.log-entry-line .log-duration{font-size:10px}}
+
+
+/* Compact continuous-focus panel: reclaim horizontal space and reduce vertical height. */
+.continuous-panel{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  gap:16px!important;
+  padding:12px 16px!important;
+  text-align:left!important;
+}
+.continuous-copy{min-width:0!important}
+.continuous-copy h2{margin:2px 0!important;font-size:15px!important}
+.continuous-copy p{margin:2px 0 0!important;font-size:12px!important}
+.continuous-clock{width:auto!important;min-width:118px!important;text-align:center!important}
+.continuous-clock strong{font-size:25px!important;letter-spacing:-1px!important}
+.continuous-actions{justify-content:flex-end!important;min-width:0!important}
+.continuous-actions button{min-width:88px!important;padding:9px 14px!important}
+@media(max-width:720px){
+  .continuous-panel{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:8px 12px!important;
+    padding:12px 14px!important;
+    text-align:left!important;
+  }
+  .continuous-copy{grid-column:1/-1!important}
+  .continuous-clock{grid-column:1!important;grid-row:2!important;width:auto!important;text-align:left!important;min-width:0!important}
+  .continuous-clock strong{font-size:23px!important}
+  .continuous-actions{grid-column:2!important;grid-row:2!important;justify-content:flex-end!important}
+}
