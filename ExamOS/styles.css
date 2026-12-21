@@ -739,3 +739,12 @@ body.focus-active .timer-panel .timer-controls{margin:4px 0!important}
 .log-entry-line .log-duration{font-size:10px!important}
 .log-entry-line .log-delete-btn{width:24px!important;height:24px!important}
 }
+
+/* Explicit study-log row areas keep the time and delete action visible on narrow screens. */
+.log-entry-line{grid-template-columns:auto minmax(0,1fr) auto auto!important;grid-template-areas:"date subject duration delete" "times times times times" "details details details details"!important}
+.log-entry-line>time{grid-area:date!important}
+.log-entry-line>b{grid-area:subject!important}
+.log-entry-line>.log-entry-times{grid-area:times!important}
+.log-entry-line>.log-duration{grid-area:duration!important}
+.log-entry-line>.log-delete-btn{grid-area:delete!important}
+.log-entry-line>.log-entry-description{grid-area:details!important;min-width:0!important}
