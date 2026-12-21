@@ -625,3 +625,5 @@ body[data-theme="dark"] .account-lock-screen{background:#111827;color:#e6eaf2}
 body[data-theme="dark"] .account-lock-card{background:#1c2637;border-color:#30394a}
 body[data-theme="dark"] .account-lock-card p{color:#aab5c7}
 body[data-theme="dark"] .account-lock-card input{background:#172131;border-color:#354258;color:#e6eaf2}
+
+body[data-theme="dark"] .timer-ring strong,body[data-theme="dark"].focus-active .timer-ring #timerDisplay{color:#e6eaf2!important}
