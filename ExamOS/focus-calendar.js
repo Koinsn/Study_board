@@ -128,7 +128,7 @@ window.addEventListener("examos:focus-session",event=>{
  const p=event.detail;if(!p?.sessionId||p.deviceId===DEVICE_ID)return;
  const current=app.state.timer;
  if((p.status==="running"||p.status==="paused")&&isFocusTerminal(p.sessionId))return;
- if(current?.sessionId===p.sessionId&&Number(current.updatedAt||0)>Number(p.updatedAt||0))return;
+ if(current?.sessionId===p.sessionId&&p.status!=="finished"&&p.status!=="discarded"&&Number(current.updatedAt||0)>Number(p.updatedAt||0))return;
  if(p.status==="running"||p.status==="paused"){
   app.state.timer={sessionId:p.sessionId,status:p.status,startedAt:p.startedAt||null,sessionStartedAt:p.sessionStartedAt||p.startedAt||null,elapsedMs:Number(p.elapsedMs)||0,targetSeconds:p.targetSeconds,subject:p.subject||"",topic:p.topic||"",deviceId:p.deviceId,deviceName:p.deviceName||"Another device",updatedAt:Number(p.updatedAt)||Date.now(),notified:false};
   document.body.classList.add("focus-active");document.body.classList.remove("focus-dim");
