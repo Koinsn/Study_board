@@ -685,3 +685,31 @@ body.focus-active .timer-actions{flex-basis:auto!important;width:auto!important}
   .continuous-clock strong{font-size:23px!important}
   .continuous-actions{grid-column:2!important;grid-row:2!important;justify-content:flex-end!important}
 }
+
+
+/* Compact regular focus timer and session-details save dialog. */
+.timer-panel{padding:14px 16px!important}
+.timer-top{align-items:center!important;gap:12px}
+.timer-top h2{font-size:16px!important;margin:3px 0!important}
+.timer-top p{font-size:11px!important;margin:2px 0 0!important}
+.timer-controls{gap:8px!important;margin:10px 0!important}
+.timer-controls select,.timer-controls input{padding:8px 9px!important}
+.timer-main{gap:16px!important;padding-top:10px!important}
+body.focus-active .timer-panel{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px 16px!important}
+body.focus-active .timer-panel .timer-top{grid-column:1/-1!important}
+body.focus-active .timer-controls{grid-column:1/-1!important;margin:4px 0!important}
+body.focus-active .timer-main{grid-column:1/-1!important;justify-content:space-between!important;gap:12px!important;padding-top:8px!important}
+body.focus-active .timer-ring strong{font-size:25px!important}
+body.focus-active .timer-actions{justify-content:flex-end!important;gap:7px!important}
+body.focus-active .timer-actions p{flex-basis:100%;text-align:right}
+.focus-save-dialog{width:min(440px,calc(100vw - 28px))!important;padding:20px!important}
+.focus-save-dialog form{display:grid;gap:12px}
+.focus-save-dialog .modal-head{margin-bottom:0}
+.focus-save-dialog label{display:grid;gap:6px;font-size:11px;color:#8490a2}
+.focus-save-dialog select,.focus-save-dialog textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:#27334a;font:inherit}
+.focus-save-dialog textarea{resize:vertical;min-height:76px}
+.focus-save-hint{font-size:11px;margin:0}
+.focus-save-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:720px){body.focus-active .timer-main{align-items:center!important;flex-direction:row!important;justify-content:space-between!important;gap:8px!important}body.focus-active .timer-actions{max-width:65%;justify-content:flex-end!important}body.focus-active .timer-ring strong{font-size:22px!important}.focus-save-actions>*{flex:1 1 auto}}
+
+.log-entry-description{flex:1 0 100%;margin:3px 0 2px 0;padding:5px 8px;background:#f7f8fc;border-radius:7px;font-size:10px;color:#69758a}.log-entry-description summary{cursor:pointer;font-weight:700;color:#7165c8}.log-entry-description p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 2px;line-height:1.5}
