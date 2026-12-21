@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
   <meta name="description" content="A focused, lightweight study planner for Pokhara University BE Civil backlog preparation.">
+  <script>try{if(localStorage.getItem("examos-account-locked")==="1")document.documentElement.classList.add("account-locked")}catch{}</script>
   <title>ExamOS — Study workspace</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -45,7 +46,12 @@
         <section class="timer-panel panel">
           <div class="timer-top"><div><div class="eyebrow">FOCUS SESSION</div><h2>Ready to focus?</h2><p class="muted">Choose what you're studying, set a target, and start.</p></div><span class="timer-state" id="timerState">READY</span></div>
           <div class="timer-controls"><label>Subject<select id="focusSubject"></select></label><label class="timer-topic-field">Topic<input id="focusTopic" list="focusTopicOptions" placeholder="What are you studying?"><datalist id="focusTopicOptions"></datalist></label><label>Focus length<select id="focusLength"><option value="1500">25 min</option><option value="3000" selected>50 min</option><option value="3600">60 min</option><option value="5400">90 min</option></select></label></div>
-          <div class="timer-main"><div class="timer-ring" id="timerRing"><div><strong id="timerDisplay">50:00</strong><small id="timerSubtext">FOCUS TIME</small></div></div><div class="timer-actions"><button class="primary-btn" id="timerStart">Start focus</button><button class="secondary-btn continuous-start-btn" id="timerContinuousStart" type="button">◷ Start continuous</button><button class="secondary-btn" id="timerPause" hidden>Pause</button><button class="secondary-btn" id="timerFinish" hidden>Finish & save</button><button class="quiet-btn" id="timerReset" hidden>Reset</button><p id="timerMessage">Your actual study time is recorded when you finish.</p></div></div>
+          <div class="timer-main"><div class="timer-ring" id="timerRing"><div><strong id="timerDisplay">50:00</strong><small id="timerSubtext">TIME LEFT</small></div></div><div class="timer-actions"><button class="primary-btn" id="timerStart">Start focus</button><button class="secondary-btn" id="timerPause" hidden>Pause</button><button class="secondary-btn" id="timerFinish" hidden>Finish & save</button><button class="quiet-btn" id="timerReset" hidden>Discard</button><p id="timerMessage">Your actual study time is recorded when you finish.</p></div></div>
+        </section>
+        <section class="continuous-panel panel" id="continuousPanel">
+          <div class="continuous-copy"><div class="eyebrow">OPEN-ENDED STUDY</div><h2>Continuous focus</h2><p class="muted">Study or write without setting a time limit.</p></div>
+          <div class="continuous-clock"><strong id="continuousClockDisplay">00:00:00</strong><small id="continuousClockLabel">STOPWATCH</small></div>
+          <div class="continuous-actions"><button class="primary-btn" id="timerContinuousStart" type="button">Start</button><button class="secondary-btn" id="timerContinuousStop" type="button" hidden>Stop & save</button></div>
         </section>
         <div class="simple-stats"><span><b id="activeCount">8</b> priority subjects</span><span><b>24</b> credits</span><span><b id="weekHours">0m</b> studied this week</span></div>
         <section class="panel dashboard-calendar"><div class="panel-heading"><div><div class="eyebrow">TODAY</div><h2>Today's calendar</h2></div><button class="text-btn" data-view="calendar">Open calendar ↗</button></div><div id="dashboardEvents" class="event-list"><div class="empty-state">Your events for today will appear here.</div></div></section>
@@ -143,6 +149,8 @@
       </section>
     </main>
   </div>
+
+  <section id="accountLockScreen" class="account-lock-screen" hidden aria-labelledby="accountLockTitle"><div class="account-lock-card"><div class="brand-mark">E</div><div class="eyebrow">PRIVATE STUDY WORKSPACE</div><h1 id="accountLockTitle">Sign in to unlock StudyOS</h1><p id="accountLockMessage">Your local study data is hidden on this device while you are signed out. Sign in with the same account to restore access. Your cloud data has not been deleted.</p><label for="lockUsername">Username</label><input id="lockUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Your username"><label for="lockPassword">Password</label><input id="lockPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Your password"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="lockLoginBtn">Sign in</button><button type="button" class="secondary-btn" id="lockCreateBtn">Create account</button></div></div></section>
 
   <dialog class="modal" id="scheduleModal">
     <form method="dialog" id="scheduleForm">
