@@ -713,3 +713,38 @@ body.focus-active .timer-actions p{flex-basis:100%;text-align:right}
 @media(max-width:720px){body.focus-active .timer-main{align-items:center!important;flex-direction:row!important;justify-content:space-between!important;gap:8px!important}body.focus-active .timer-actions{max-width:65%;justify-content:flex-end!important}body.focus-active .timer-ring strong{font-size:22px!important}.focus-save-actions>*{flex:1 1 auto}}
 
 .log-entry-description{flex:1 0 100%;margin:3px 0 2px 0;padding:5px 8px;background:#f7f8fc;border-radius:7px;font-size:10px;color:#69758a}.log-entry-description summary{cursor:pointer;font-weight:700;color:#7165c8}.log-entry-description p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 2px;line-height:1.5}
+
+
+/* Final compact focus controls and overflow-safe study log rows. */
+.timer-panel .timer-top p{margin-top:3px!important}
+.timer-panel .timer-controls{display:flex!important;align-items:center!important;justify-content:flex-start!important;margin:8px 0 10px!important;gap:0!important}
+.timer-panel .timer-controls label{display:flex!important;align-items:center!important;gap:8px!important;color:#8490a2!important;font-size:10px!important}
+.timer-panel .timer-controls select{width:auto!important;min-width:112px!important;padding:7px 28px 7px 9px!important;font-size:11px!important}
+body.focus-active .timer-panel .timer-controls{margin:4px 0!important}
+.log-entry{display:block!important;min-width:0!important;overflow:visible!important;padding:11px 14px!important}
+.log-entry-line{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto!important;align-items:center!important;gap:7px 10px!important;min-width:0!important;width:100%!important}
+.log-entry-line time{white-space:nowrap!important}
+.log-entry-line>b{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.log-entry-line .log-entry-times{display:none!important}
+.log-entry-line .log-duration{margin:0!important;white-space:nowrap!important}
+.log-entry-line .log-delete-btn{justify-self:end!important;flex:none!important}
+.log-entry-times{display:block!important;margin:4px 0 0 2px!important;color:#8993a4!important;font-size:10px!important;font-variant-numeric:tabular-nums!important;white-space:normal!important}
+.log-entry-description{display:block!important;width:100%!important;box-sizing:border-box!important;margin:6px 0 0!important;min-width:0!important;overflow-wrap:anywhere!important}
+.log-entry-description p{overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+@media(max-width:600px){
+.log-entry{padding:10px 9px!important}
+.log-entry-line{grid-template-columns:auto minmax(0,1fr) auto auto!important;gap:6px!important}
+.log-entry-line time{font-size:10px!important}
+.log-entry-line>b{font-size:11px!important}
+.log-entry-line .log-duration{font-size:10px!important}
+.log-entry-line .log-delete-btn{width:24px!important;height:24px!important}
+}
+
+/* Explicit study-log row areas keep the time and delete action visible on narrow screens. */
+.log-entry-line{grid-template-columns:auto minmax(0,1fr) auto auto!important;grid-template-areas:"date subject duration delete" "times times times times" "details details details details"!important}
+.log-entry-line>time{grid-area:date!important}
+.log-entry-line>b{grid-area:subject!important}
+.log-entry-line>.log-entry-times{grid-area:times!important}
+.log-entry-line>.log-duration{grid-area:duration!important}
+.log-entry-line>.log-delete-btn{grid-area:delete!important}
+.log-entry-line>.log-entry-description{grid-area:details!important;min-width:0!important}
