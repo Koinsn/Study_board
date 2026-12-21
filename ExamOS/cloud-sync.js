@@ -58,7 +58,7 @@ async function syncAll(){
   let sessions=ensureIds(state.sessions||[]);state.sessions=sessions;saveLocal('examos-study-v1',state);
   await upsert('examos_study_sessions',sessions.map(toSession));
   sessions=mergeRows(sessions,(await fetchRows('examos_study_sessions')).map(fromSession));
-  const state=appState();state.events=events;state.sessions=sessions;saveLocal('examos-study-v1',state);
+  state=appState();state.events=events;state.sessions=sessions;saveLocal('examos-study-v1',state);
   const pending=local(FOCUS_KEY,null);if(pending){const {error}=await client.from('examos_focus_sessions').upsert({user_id:user.id,payload:pending,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;localStorage.removeItem(FOCUS_KEY)}
   const {data:focus,error:focusError}=await client.from('examos_focus_sessions').select('payload').eq('user_id',user.id).maybeSingle();if(focusError)throw focusError;
   if(focus?.payload){const cur=appState().timer;if(!cur||Number(focus.payload.updatedAt||0)>Number(cur.updatedAt||0)){const p=focus.payload;if(p.status==='running'||p.status==='paused'){const s=appState();s.timer={sessionId:p.sessionId,status:p.status,startedAt:p.startedAt||null,elapsedMs:Number(p.elapsedMs)||0,targetSeconds:p.targetSeconds,subject:p.subject||'',topic:p.topic||'',updatedAt:p.updatedAt};saveLocal('examos-study-v1',s)}}}
