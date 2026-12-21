@@ -44,8 +44,9 @@
       <section class="view active" id="view-home">
         <div class="welcome-row"><div><div class="eyebrow">YOUR STUDY SPACE</div><h1 id="greeting">Good evening.</h1><p class="muted">Your next step starts here. Keep it simple and get into focus.</p></div></div>
         <section class="timer-panel panel">
-          <div class="timer-top"><div><div class="eyebrow">FOCUS SESSION</div><h2>Ready to focus?</h2><p class="muted">Choose what you're studying, set a target, and start.</p></div><span class="timer-state" id="timerState">READY</span></div>
-          <div class="timer-controls"><label>Subject<select id="focusSubject"></select></label><label class="timer-topic-field">Topic<input id="focusTopic" list="focusTopicOptions" placeholder="What are you studying?"><datalist id="focusTopicOptions"></datalist></label><label>Focus length<select id="focusLength"><option value="1500">25 min</option><option value="3000" selected>50 min</option><option value="3600">60 min</option><option value="5400">90 min</option></select></label></div>
+          <div class="timer-top"><div><div class="eyebrow">FOCUS SESSION</div><h2>Ready to focus?</h2><p class="muted">Set a focus length, then start.</p></div><span class="timer-state" id="timerState">READY</span></div>
+          <div class="timer-controls"><label>Focus length<select id="focusLength"><option value="1500">25 min</option><option value="3000" selected>50 min</option><option value="3600">60 min</option><option value="5400">90 min</option></select></label></div>
+          <div hidden aria-hidden="true"><select id="focusSubject"></select><input id="focusTopic"><datalist id="focusTopicOptions"></datalist></div>
           <div class="timer-main"><div class="timer-ring" id="timerRing"><div><strong id="timerDisplay">50:00</strong><small id="timerSubtext">TIME LEFT</small></div></div><div class="timer-actions"><button class="primary-btn" id="timerStart">Start focus</button><button class="secondary-btn" id="timerPause" hidden>Pause</button><button class="secondary-btn" id="timerFinish" hidden>Finish & save</button><button class="quiet-btn" id="timerReset" hidden>Discard</button><p id="timerMessage">Your actual study time is recorded when you finish.</p></div></div>
         </section>
         <section class="continuous-panel panel" id="continuousPanel">
