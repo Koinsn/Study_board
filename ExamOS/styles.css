@@ -711,3 +711,5 @@ body.focus-active .timer-actions p{flex-basis:100%;text-align:right}
 .focus-save-hint{font-size:11px;margin:0}
 .focus-save-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px}
 @media(max-width:720px){body.focus-active .timer-main{align-items:center!important;flex-direction:row!important;justify-content:space-between!important;gap:8px!important}body.focus-active .timer-actions{max-width:65%;justify-content:flex-end!important}body.focus-active .timer-ring strong{font-size:22px!important}.focus-save-actions>*{flex:1 1 auto}}
+
+.log-entry-description{flex:1 0 100%;margin:3px 0 2px 0;padding:5px 8px;background:#f7f8fc;border-radius:7px;font-size:10px;color:#69758a}.log-entry-description summary{cursor:pointer;font-weight:700;color:#7165c8}.log-entry-description p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 2px;line-height:1.5}
