@@ -27,15 +27,19 @@ function fromSession(x){const d={...(x.session_data||{}),id:x.id,date:x.session_
 async function upsert(table,rows,conflict='id'){if(!rows.length)return;const {error}=await client.from(table).upsert(rows,{onConflict:conflict});if(error)throw error}
 async function fetchRows(table){const {data,error}=await client.from(table).select('*').eq('user_id',user.id);if(error)throw error;return data||[]}
 async function syncAppAndBeta(){
- const state=appState(),beta=local('examos-beta-lab-v1',{cards:[],questions:[],scores:[]});
+ const remote=await fetchRows('examos_beta_records');
+ const app=remote.find(x=>x.id===APP_STATE_ID),lab=remote.find(x=>x.id===BETA_STATE_ID);
+ const hasApp=localStorage.getItem('examos-study-v1')!==null,hasBeta=localStorage.getItem('examos-beta-lab-v1')!==null;
+ let state=appState(),beta=local('examos-beta-lab-v1',{cards:[],questions:[],scores:[]});
+ if(app?.record_data&&!hasApp)state=app.record_data;
+ else if(app?.record_data){state={...app.record_data,...state};for(const k of ['sessions','events'])state[k]=mergeRows(state[k],app.record_data[k])}
+ if(lab?.record_data&&!hasBeta)beta=lab.record_data;
+ else if(lab?.record_data){beta={...lab.record_data,...beta};for(const k of ['cards','questions','scores'])beta[k]=mergeRows(beta[k],lab.record_data[k])}
+ saveLocal('examos-study-v1',state);saveLocal('examos-beta-lab-v1',beta);
  await upsert('examos_beta_records',[
   {id:APP_STATE_ID,user_id:user.id,record_type:'app_state',record_data:state,updated_at:new Date().toISOString()},
   {id:BETA_STATE_ID,user_id:user.id,record_type:'beta_lab',record_data:beta,updated_at:new Date().toISOString()}
  ]);
- const remote=await fetchRows('examos_beta_records');
- const app=remote.find(x=>x.id===APP_STATE_ID),lab=remote.find(x=>x.id===BETA_STATE_ID);
- if(app&&app.record_data){const merged={...app.record_data,...state};for(const k of ['sessions','events'])merged[k]=mergeRows(state[k],app.record_data[k]);saveLocal('examos-study-v1',merged)}
- if(lab?.record_data){const merged={...lab.record_data,...beta};for(const k of ['cards','questions','scores'])merged[k]=mergeRows(beta[k],lab.record_data[k]);saveLocal('examos-beta-lab-v1',merged)}
 }
 async function syncCollection({table,key,to,from}){let rows=ensureIds(local(key,[]));saveLocal(key,rows);await upsert(table,rows.map(to));const remote=await fetchRows(table);const merged=mergeRows(rows,remote.map(from));saveLocal(key,merged);return merged}
 async function syncAll(){
@@ -44,14 +48,16 @@ async function syncAll(){
  syncing=true;const b=$('syncNowBtn');if(b)b.disabled=true;status('Syncing your records…','busy');
  try{
   await syncAppAndBeta();
-  const [topics,notes,events,sessions]=await Promise.all([
-   syncCollection({table:'examos_topics',key:'examos-topics-v1',to:toTopic,from:fromTopic}),
-   syncCollection({table:'examos_notes',key:'examos-notes-v1',to:toNote,from:fromNote}),
-   syncCollection({table:'examos_calendar_events',key:'__events__',to:toEvent,from:fromEvent})
-    .catch(async e=>{const s=appState();const rows=ensureIds(s.events||[]);saveLocal('examos-study-v1',{...s,events:rows});await upsert('examos_calendar_events',rows.map(toEvent));const r=await fetchRows('examos_calendar_events');const m=mergeRows(rows,r.map(fromEvent));saveLocal('examos-study-v1',{...appState(),events:m});return m}),
-   syncCollection({table:'examos_study_sessions',key:'__sessions__',to:toSession,from:fromSession})
-    .catch(async e=>{const s=appState();const rows=ensureIds(s.sessions||[]);saveLocal('examos-study-v1',{...s,sessions:rows});await upsert('examos_study_sessions',rows.map(toSession));const r=await fetchRows('examos_study_sessions');const m=mergeRows(rows,r.map(fromSession));saveLocal('examos-study-v1',{...appState(),sessions:m});return m})
-  ]);
+  await syncCollection({table:'examos_topics',key:'examos-topics-v1',to:toTopic,from:fromTopic});
+  await syncCollection({table:'examos_notes',key:'examos-notes-v1',to:toNote,from:fromNote});
+  let state=appState();
+  let events=ensureIds(state.events||[]);state.events=events;saveLocal('examos-study-v1',state);
+  await upsert('examos_calendar_events',events.map(toEvent));
+  events=mergeRows(events,(await fetchRows('examos_calendar_events')).map(fromEvent));
+  state=appState();state.events=events;saveLocal('examos-study-v1',state);
+  let sessions=ensureIds(state.sessions||[]);state.sessions=sessions;saveLocal('examos-study-v1',state);
+  await upsert('examos_study_sessions',sessions.map(toSession));
+  sessions=mergeRows(sessions,(await fetchRows('examos_study_sessions')).map(fromSession));
   const state=appState();state.events=events;state.sessions=sessions;saveLocal('examos-study-v1',state);
   const pending=local(FOCUS_KEY,null);if(pending){const {error}=await client.from('examos_focus_sessions').upsert({user_id:user.id,payload:pending,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;localStorage.removeItem(FOCUS_KEY)}
   const {data:focus,error:focusError}=await client.from('examos_focus_sessions').select('payload').eq('user_id',user.id).maybeSingle();if(focusError)throw focusError;
