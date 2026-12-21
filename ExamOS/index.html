@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
   <meta name="description" content="A focused, lightweight study planner for Pokhara University BE Civil backlog preparation.">
+  <script>try{if(localStorage.getItem("examos-account-locked")==="1")document.documentElement.classList.add("account-locked")}catch{}</script>
   <title>ExamOS — Study workspace</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -143,6 +144,8 @@
       </section>
     </main>
   </div>
+
+  <section id="accountLockScreen" class="account-lock-screen" hidden aria-labelledby="accountLockTitle"><div class="account-lock-card"><div class="brand-mark">E</div><div class="eyebrow">PRIVATE STUDY WORKSPACE</div><h1 id="accountLockTitle">Sign in to unlock StudyOS</h1><p>Your local study data is hidden on this device while you are signed out. Sign in with the same account to restore access. Your cloud data has not been deleted.</p><label for="lockUsername">Username</label><input id="lockUsername" type="text" minlength="3" maxlength="24" autocomplete="username" placeholder="Your username"><label for="lockPassword">Password</label><input id="lockPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Your password"><div class="sync-auth-actions"><button type="button" class="primary-btn" id="lockLoginBtn">Sign in</button><button type="button" class="secondary-btn" id="lockCreateBtn">Create account</button></div></div></section>
 
   <dialog class="modal" id="scheduleModal">
     <form method="dialog" id="scheduleForm">
