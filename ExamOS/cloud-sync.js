@@ -32,6 +32,7 @@ async function syncAppAndBeta(){
  const app=remote.find(x=>x.id===APP_STATE_ID),lab=remote.find(x=>x.id===BETA_STATE_ID);
  const hasApp=localStorage.getItem('examos-study-v1')!==null,hasBeta=localStorage.getItem('examos-beta-lab-v1')!==null;
  let state=appState(),beta=local('examos-beta-lab-v1',{cards:[],questions:[],scores:[]});
+ state.events=ensureIds(state.events||[]);state.sessions=ensureIds(state.sessions||[]);
  if(app?.record_data&&!hasApp)state=app.record_data;
  else if(app?.record_data){state={...app.record_data,...state};for(const k of ['sessions','events'])state[k]=mergeRows(state[k],app.record_data[k])}
  if(lab?.record_data&&!hasBeta)beta=lab.record_data;
