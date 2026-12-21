@@ -14,7 +14,7 @@ function local(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));r
 function saveLocal(key,value){localStorage.setItem(key,JSON.stringify(value))}
 function stamp(x){return String(x?.updatedAt||x?.updated||x?.updated_at||x?.createdAt||x?.created||'')}
 function mergeRows(localRows,remoteRows){const map=new Map();for(const x of [...(remoteRows||[]),...(localRows||[])]){if(!x||x.id==null)continue;const id=String(x.id),old=map.get(id);if(!old||stamp(x)>=stamp(old))map.set(id,x)}return [...map.values()]}
-function ensureIds(rows){return (Array.isArray(rows)?rows:[]).map(x=>({...x,id:x.id||crypto.randomUUID()}))}
+function ensureIds(rows){return (Array.isArray(rows)?rows:[]).map(x=>{const id=String(x?.id||'');const valid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);return {...x,...(!valid&&id?{legacyId:id}:{}),id:valid?id:crypto.randomUUID()}})}
 function appState(){return local('examos-study-v1',window.ExamOS?.state||{})}
 function toTopic(x){return {id:x.id,user_id:user.id,subject:x.subject||'',title:x.title||'Untitled',status:['unread','reading','learned','revision'].includes(x.status)?x.status:'unread',note:x.note||'',extra:x,updated_at:stamp(x)||new Date().toISOString(),created_at:x.createdAt||x.created||new Date().toISOString(),deleted_at:x.deletedAt||null}}
 function fromTopic(x){return {...(x.extra||{}),id:x.id,subject:x.subject,title:x.title,status:x.status,note:x.note,updatedAt:x.updated_at,createdAt:x.created_at,deletedAt:x.deleted_at}}
